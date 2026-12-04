@@ -602,9 +602,9 @@ h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
 [data-theme="light"] .statusbar img { filter: invert(1); }
 [data-theme="light"] .topfade { background: linear-gradient(to bottom, rgba(244,244,241,.95) 0%, rgba(244,244,241,.75) 45%, rgba(244,244,241,0) 100%); }
 /* photo-topped screens keep a dark top */
-[data-theme="light"] .device-screen:has(.screen.flush) .statusbar img { filter: none; }
-[data-theme="light"] .device-screen:has(.screen.flush) .topfade { background: linear-gradient(to bottom, rgba(0,0,0,.55), rgba(0,0,0,0)); }
-[data-theme="light"] .device-screen:has(.screen.flush) .home-ind { background: rgba(255,255,255,.85); }
+[data-theme="light"] .device-screen.phototop .statusbar img { filter: none; }
+[data-theme="light"] .device-screen.phototop .topfade { background: linear-gradient(to bottom, rgba(0,0,0,.55), rgba(0,0,0,0)); }
+[data-theme="light"] .device-screen.phototop .home-ind { background: rgba(255,255,255,.85); }
 
 /* 3D icons: cream parts need a ground shadow to lift off the off-white page */
 [data-theme="light"] .ill-3d { filter: drop-shadow(0 3px 4px rgba(0,0,0,.16)) drop-shadow(0 0 1px rgba(0,0,0,.10)); }
@@ -773,3 +773,65 @@ h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
 @keyframes pin-shadow { 0%, 58% { transform: scale(1); opacity: .35; } 70% { transform: scale(.5); opacity: .15; } 82%, 100% { transform: scale(1); opacity: .35; } }
 @keyframes pin-ring { 0%, 78% { transform: scale(.4); opacity: 0; } 80% { opacity: .6; } 100% { transform: scale(2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .livepin svg, .livepin-shadow, .livepin-ring { animation: none; } }
+
+/* creator brief: opens in place as a short list of pointers */
+.brief { list-style: none; margin: -8px 0 0; padding: 0 0 0 44px; overflow: hidden; display: flex; flex-direction: column; }
+.brief li { position: relative; padding: 7px 0 7px 16px; font-size: 14.5px; line-height: 1.4; color: var(--text); }
+.brief li::before { content: ''; position: absolute; left: 0; top: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--mute); }
+/* brief v2: the wrapper height is animated in JS; items ease in with a light stagger, CSS-only */
+.brief-wrap { overflow: hidden; margin-top: -8px; }
+.brief { margin: 0; }
+.brief li { opacity: 0; transform: translateY(-4px); transition: opacity .2s ease, transform .3s cubic-bezier(.32,.72,0,1); }
+.brief.on li { opacity: 1; transform: none; transition-delay: calc(.05s + var(--i) * .035s); }
+
+/* real phones (no bezel): no fake home-indicator gap, so docks are compact and leave more room for content */
+@media (max-width: 760px) {
+  .cta-dock { padding-bottom: calc(env(safe-area-inset-bottom) + 14px); }
+  [data-theme="light"] .cta-dock:not(.result > .cta-dock) { padding-top: 30px; }
+  .dock-space { height: 96px; }
+  [data-theme="light"] .dock-space { height: 116px; }
+  .device-screen { --dock-h: calc(env(safe-area-inset-bottom) + 72px); }
+  .tabbar.dock { padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+  .hero { height: min(300px, 36dvh); }
+}
+
+/* page containers can't be scrolled by focus/scrollIntoView mid-transition (overflow: clip, unlike hidden, has no scroll box) */
+.device-screen, .page { overflow: clip; }
+.page { backface-visibility: hidden; contain: paint; }
+
+/* status bar icons cross-fade between light and dark as the page changes */
+.statusbar img, .topfade, .home-ind { transition: filter .35s ease, background-color .35s ease, opacity .35s ease; }
+
+/* campaign title bar: paper glass in light mode, and on real phones only as tall as the back-button row */
+[data-theme="light"] .glassbar { --text: #121212; color: #121212; background: rgba(244,244,241,.86); border-bottom: 1px solid rgba(0,0,0,.07); }
+[data-theme="light"] .device-screen.phototop.topsolid .statusbar img { filter: invert(1); }
+[data-theme="light"] .device-screen.phototop.topsolid .topfade { background: none; }
+@media (max-width: 760px) {
+  .glassbar { height: calc(env(safe-area-inset-top) + 60px); align-items: center; padding: env(safe-area-inset-top) 0 0; }
+}
+
+/* light dock v2: the card ends 12px above the button (no dead band), and content fades out under the card's rounded
+   edge instead of being sliced off */
+[data-theme="light"] .cta-dock:not(.result > .cta-dock) { padding-top: 36px; }
+[data-theme="light"] .cta-dock:not(.result > .cta-dock)::before {
+  height: 24px; top: -1px;
+  box-shadow: 0 -28px 24px -4px var(--bg); /* soft fade above the rounded edge */
+}
+@media (max-width: 760px) {
+  [data-theme="light"] .cta-dock:not(.result > .cta-dock) { padding-top: 36px; padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
+}
+/* back button on the light title bar */
+[data-theme="light"] .device-screen.topsolid .float-tl .iconbtn.glass { background: #fff; color: #121212; border-color: rgba(0,0,0,.08); box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+[data-theme="light"] .device-screen.topsolid .float-tl .iconbtn.glass svg { filter: none; }
+
+/* light theme: neon lime glares on paper. Lime surfaces sitting on the light background use a calmer lime
+   (same hue, less saturated, a touch deeper) with a soft neutral shadow instead of a neon glow.
+   Anything on the dark bases (menu, action dock, photos) keeps the full neon. */
+.device[data-theme="light"] { --lime: #8ada49; }
+[data-theme="light"] .btn.primary, [data-theme="light"] .round.yes { box-shadow: 0 6px 18px -8px rgba(60,110,20,.45), inset 0 1px 0 rgba(255,255,255,.35); }
+[data-theme="light"] .action-card { box-shadow: 0 6px 18px -10px rgba(60,110,20,.4); }
+[data-theme="light"] .glow { background: radial-gradient(circle, rgba(138,218,73,.28), transparent 65%); }
+[data-theme="light"] :is(.dockwrap, .cta-dock:not(.result > .cta-dock), .screen.result, .camp-card, .hero-card, .swipe-meta, .scan) { --lime: #96FF43; }
+[data-theme="light"] .cta-dock:not(.result > .cta-dock) .btn.primary { box-shadow: 0 8px 30px -10px rgba(150,255,67,.55); }
+/* disabled buttons are flat: no lime shadow on a grey pill */
+.btn:disabled, [data-theme="light"] .btn.primary:disabled, [data-theme="light"] .cta-dock .btn.primary:disabled { box-shadow: none; }

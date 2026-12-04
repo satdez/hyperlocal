@@ -42,7 +42,8 @@ export default function MapView({ campaigns, onPick, interactive = true, pad = [
     const pts = campaigns.filter(near);
     if (KEY) {
       load(`https://maps.googleapis.com/maps/api/js?key=${KEY}`).then(() => {
-        if (cancelled) return;
+        // the script can land after this screen is gone (slow phone networks, quick taps): bail out quietly
+        if (cancelled || !el.current?.isConnected || el.current._leaflet_id) return;
         map = new window.google.maps.Map(el.current, { center: CENTER, zoom: 15, disableDefaultUI: true, styles: DARK_STYLE, gestureHandling: interactive ? 'greedy' : 'none' });
         campaigns.forEach((c) => {
           const m = new window.google.maps.Marker({ position: c, map, title: c.name });
@@ -55,7 +56,8 @@ export default function MapView({ campaigns, onPick, interactive = true, pad = [
       });
     } else {
       load('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css').then(() => {
-        if (cancelled) return;
+        // the script can land after this screen is gone (slow phone networks, quick taps): bail out quietly
+        if (cancelled || !el.current?.isConnected || el.current._leaflet_id) return;
         const L = window.L;
         map = L.map(el.current, {
           zoomControl: false, attributionControl: false, dragging: interactive, scrollWheelZoom: interactive,

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate } from 'motion/react';
+import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate, useMotionValueEvent, animate } from 'motion/react';
 import {
   Bell, ChevronRight, ChevronLeft, X, MapPin, Check, ImagePlus, Copy, ArrowUpRight, Clock, LogOut, Zap, Eye,
   ShieldCheck, RotateCcw, FileText,
@@ -17,6 +17,11 @@ const AREA_SHOTS = [byId('glens').gallery[1], byId('locobear').gallery[0], byId(
 
 const isFull = (c, sc) => sc.full || c.slots[0] >= c.slots[1];
 const isReel = (sc) => sc.format === 'reel';
+// focus a field only once the page has finished sliding in, and without scrolling: focusing mid-transition makes the
+// browser yank the clipped page into view (and on phones the keyboard resizes the viewport mid-slide)
+const useLateFocus = (ref, when = true, delay = 460) => useEffect(() => {
+  if (!when) return; const t = setTimeout(() => ref.current?.focus({ preventScroll: true }), delay); return () => clearTimeout(t);
+}, [when]);
 const left = (c) => c.slots[1] - c.slots[0];
 
 const Verified = ({ c, size = 16 }) => (c.verified ? <span className="vbadge"><Glyph name="verified" size={size} color="var(--text)" /></span> : null);
@@ -189,11 +194,31 @@ export function Scan({ ctx }) {
 /* ================= Campaign ================= */
 export function Campaign({ ctx }) {
   const c = ctx.camp, full = isFull(c, ctx.sc);
+  const [brief, setBrief] = useState(false);
+  const briefRef = useRef(null);
+  // one animation drives both the list height and the page scroll, so the brief unrolls straight into view
+  const briefH = useMotionValue(0);
+  const toggleBrief = () => {
+    const open = !brief; setBrief(open);
+    const box = ref.current, inner = briefRef.current; if (!box || !inner) return;
+    const full = inner.offsetHeight, from = briefH.get(), to = open ? full : 0;
+    const dock = box.parentElement.querySelector('.cta-dock')?.offsetHeight ?? 120;
+    const top0 = box.scrollTop;
+    // how far the page must move so the fully open list ends 16px above the dock
+    const over = open ? Math.max(0, inner.parentElement.getBoundingClientRect().top + full + 16 - (box.getBoundingClientRect().bottom - dock)) : 0;
+    animate(from, to, {
+      duration: 0.42, ease: [0.32, 0.72, 0, 1],
+      onUpdate: (v) => { briefH.set(v); if (open && full) box.scrollTop = top0 + over * ((v - from) / (to - from || 1)); },
+    });
+  };
   const ref = useRef(null);
   const { scrollY } = useScroll({ container: ref });
   const heroY = useTransform(scrollY, [0, 300], [0, 120]);
   const heroS = useTransform(scrollY, [-120, 0], [1.25, 1]);
   const barO = useTransform(scrollY, [200, 260], [0, 1]);
+  // once the title bar is solid, the status bar above it switches to the page's normal (non-photo) colours
+  useMotionValueEvent(barO, 'change', (v) => ref.current?.closest('.device-screen')?.classList.toggle('topsolid', v > 0.5));
+  useEffect(() => () => document.querySelector('.device-screen')?.classList.remove('topsolid'), []);
   const fmt = [
     { k: 'story', icon: 'story', t: 'Story', r: c.story, w: 'Instant' },
     { k: 'reel', icon: 'reel', t: 'Reel', r: c.reel, w: 'On views' },
@@ -240,10 +265,22 @@ export function Campaign({ ctx }) {
             <div><b className="lime">+10</b><small>Solo Coins</small></div>
           </div>
 
-          <Tap as="div" className="lrow" scale={0.98} onClick={() => ctx.toast('Show the space, tag the outlet, 15s+')}>
+          <Tap as="div" className="lrow" scale={0.98} onClick={toggleBrief} aria-expanded={brief}>
             <span className="ico-tile"><FileText size={20} /></span>
-            <div className="lrow-txt"><b>Creator brief</b></div><ChevronRight size={18} className="muted" />
+            <div className="lrow-txt"><b>Creator brief</b></div>
+            <motion.span animate={{ rotate: brief ? 90 : 0 }} transition={spring} style={{ display: 'flex' }}><ChevronRight size={18} className="muted" /></motion.span>
           </Tap>
+          <motion.div className="brief-wrap" style={{ height: briefH }} aria-hidden={!brief}>
+            <ul ref={briefRef} className={`brief ${brief ? 'on' : ''}`}>
+              {(c.brief || [
+                'Show the space: the counter, seating or your favourite corner',
+                `Feature the ${c.story?.replace(/^free /i, '') || 'reward'} in frame`,
+                `Tag @${c.handle} and add #ad`,
+                isReel(ctx.sc) ? 'Reel of 15s or more, with sound on' : 'Story stays up for 24 hours',
+                'Keep it real: no stock clips or reposts',
+              ]).map((t, i) => <li key={t} style={{ '--i': i }}>{t}</li>)}
+            </ul>
+          </motion.div>
           <div className="dock-space" />
         </div>
       </div>
@@ -265,25 +302,26 @@ export function Login({ ctx }) {
   const [phone, setPhone] = useState('');
   const [step, setStep] = useState(0);
   const [otp, setOtp] = useState('');
-  const otpRef = useRef(null);
-  useEffect(() => { if (step === 1) otpRef.current?.focus(); }, [step]);
+  const otpRef = useRef(null), phoneRef = useRef(null);
+  useLateFocus(phoneRef);
+  useLateFocus(otpRef, step === 1, 320);
   useEffect(() => { if (otp.length === 4) { haptic(14); setTimeout(() => { ctx.setSc({ loggedIn: true }); ctx.go('ig', false, true); }, 450); } }, [otp]);
   return (
     <div className="screen">
       <Header ctx={ctx} />
       <AnimatePresence mode="wait">
         {step === 0 ? (
-          <motion.div key="p" className="col" exit={{ opacity: 0, x: -30 }} transition={soft}>
+          <motion.div key="p" className="col" exit={{ opacity: 0, x: -24, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }}>
             <Big>Your number</Big>
             <label className="bigfield"><span>+91</span>
-              <input autoFocus inputMode="numeric" placeholder="98765 43210" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
+              <input ref={phoneRef} inputMode="numeric" placeholder="98765 43210" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
             </label>
             <Btn dis={phone.length < 10} onClick={() => setStep(1)}>Continue</Btn>
           </motion.div>
         ) : (
-          <motion.div key="o" className="col" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={soft}>
+          <motion.div key="o" className="col" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.34, ease: [0.32, 0.72, 0, 1] }}>
             <Big sub={`Sent to +91 ${phone || '98765 43210'}`}>Enter code</Big>
-            <div className="otp" onClick={() => otpRef.current?.focus()}>
+            <div className="otp" onClick={() => otpRef.current?.focus({ preventScroll: true })}>
               {[0, 1, 2, 3].map((i) => (
                 <motion.span key={i} className={`${otp.length === i ? 'cur' : ''} ${otp[i] ? 'fill' : ''} ${otp.length === 4 ? 'done' : ''}`}
                   animate={otp[i] ? { scale: [1, 1.12, 1] } : {}} transition={{ duration: 0.22 }}>{otp[i] || ''}</motion.span>
@@ -300,13 +338,15 @@ export function Login({ ctx }) {
 
 export function IG({ ctx }) {
   const [h, setH] = useState(ME.handle);
+  const hRef = useRef(null);
+  useLateFocus(hRef);
   return (
     <div className="screen">
       <Header ctx={ctx} />
       <div className="col">
         <Big>Your Instagram</Big>
         <label className="bigfield"><span className="ig"><IgGlyph size={22} /></span>
-          <input autoFocus placeholder="handle" value={h} onChange={(e) => setH(e.target.value.replace(/[@\s]/g, ''))} />
+          <input ref={hRef} placeholder="handle" value={h} onChange={(e) => setH(e.target.value.replace(/[@\s]/g, ''))} />
         </label>
         <Btn dis={!h} onClick={() => ctx.go('checking')}>Check</Btn>
       </div>

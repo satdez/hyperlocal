@@ -13,6 +13,10 @@ const TAB_SHIFT = 44; // px a tab switch travels: "fly, don't teleport"
 const tabT = { type: 'spring', stiffness: 380, damping: 38, mass: 0.9 };
 
 // d: push | pop | left | right (tab switch, toward the tapped tab) | fade (role change / reset)
+// screens that start with a full-bleed photo/map under the status bar: keyed to the screen being navigated TO,
+// so the status bar flips at the start of a transition instead of snapping when the old page finally unmounts
+const PHOTO_TOP = new Set(['map', 'scan', 'campaign', 'result']);
+
 const variants = {
   enter: (d) => (d === 'push' ? { x: '100%', zIndex: 2, boxShadow: '-20px 0 40px rgba(0,0,0,.5)' }
     : d === 'pop' ? { x: '-28%', zIndex: 1, opacity: 0.6 }
@@ -101,7 +105,7 @@ export default function App() {
       <main className="wrap">
         <div className="device" data-theme={theme} style={{ '--s': scale }}>
           <Theme.Provider value={theme}><IconStyle.Provider value={icons}>
-          <div className="device-screen">
+          <div className={`device-screen${PHOTO_TOP.has(cur) ? ' phototop' : ''}`}>
             <div className="topfade" />
             <StatusBar />
             <AnimatePresence initial={false} custom={dir}>
