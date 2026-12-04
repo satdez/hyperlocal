@@ -1,0 +1,65 @@
+{
+  "3d": {
+    "label": "3D",
+    "icons": [
+      "cafe",
+      "salon",
+      "gamezone",
+      "spark",
+      "qr",
+      "gift",
+      "coin",
+      "wallet",
+      "story",
+      "reel",
+      "verified",
+      "trophy",
+      "megaphone",
+      "hourglass",
+      "success",
+      "fire"
+    ]
+  },
+  "flat": {
+    "label": "Flat",
+    "icons": [
+      "cafe",
+      "salon",
+      "gamezone",
+      "spark",
+      "qr",
+      "gift",
+      "coin",
+      "wallet",
+      "story",
+      "reel",
+      "verified",
+      "trophy",
+      "megaphone",
+      "hourglass",
+      "success",
+      "fire"
+    ]
+  },
+  "playful": {
+    "label": "Playful",
+    "icons": [
+      "cafe",
+      "salon",
+      "gamezone",
+      "spark",
+      "qr",
+      "gift",
+      "coin",
+      "wallet",
+      "story",
+      "reel",
+      "verified",
+      "trophy",
+      "megaphone",
+      "hourglass",
+      "success",
+      "fire"
+    ]
+  }
+}

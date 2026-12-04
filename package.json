@@ -1,0 +1,20 @@
+{
+  "name": "hyperlocal-wireframe",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "icons": "node scripts/cut-icons.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^1.87.0",
+    "motion": "^14.14.0",
+    "next": "^15.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}
