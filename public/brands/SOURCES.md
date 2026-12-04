@@ -30,6 +30,20 @@ The rewards, slots and stats shown for each outlet in the app are made up. None 
 - **Source:** https://locobear.com (`/wp-content/uploads/2023/08/logo-01-1.png`, `/2024/03/DSC04029-1.jpg`, `gokart-….jpg`, `tramp-2.jpg`, `/2023/11/laser-3.webp`, `/2024/03/IMG_8486.jpg`)
 - **Files:** `logo.png`, `cover.jpg` (the bowling arena), and `g1` to `g4` (go-karts, trampoline, laser tag and groups).
 
+**Burma Burma** (Restaurant)
+- **Source:** https://www.burmaburma.in (Framer-hosted images on the official site)
+- **Files:** `logo.png`, `cover.jpg` (an outlet exterior), `g1` (interior), `g2` to `g4` (food and drinks).
+- **Caveat:** the cover is from the chain's site, so it may show a different outlet than Indiranagar.
+
+**Gold's Gym** (Gym)
+- **Source:** https://goldsgym.in (`/wp-content/uploads/2023/10/fullcolor.png`, `2023/11/Personal-training-1.jpg`, `2023/11/Group-Program-1.jpg`, `2023/10/workbaner.jpg`, `2023/12/Corporate-Membership.jpg`)
+- **Files:** `logo.png`, `cover.jpg`, `g1` to `g3`.
+- **Caveat:** these are brand and stock-style program photos, not photos of the Indiranagar gym. Replace them with real shots.
+
+**Theobroma** (Bakery)
+- **Source:** https://www.theobroma.in (images on cdn.uengage.io, used by the official site)
+- **Files:** `logo.png`, `cover.jpg` and `g1`, cropped to remove the "Order now" banner text, and `g2`. These are product shots.
+
 **LIT School**
 - **Source:** https://www.wldd.in (`/static/images/ecosystem/lit.png`)
 - **Files:** `logo.png`

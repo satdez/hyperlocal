@@ -3,16 +3,16 @@
 // Each icon has an idle outline and an active solid; the TabIcon morphs between them.
 import { motion } from 'motion/react';
 
-const HOLE = '#0b0b0b'; // detail strokes cut into solid icons (matches the tab bar)
+const HOLE = 'var(--hole)'; // detail cut into solid icons: matches the tab bar in either theme
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' };
 const F = { fill: 'currentColor' };
-const D = { fill: 'none', stroke: HOLE, strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' };
+const D = { fill: 'none', style: { stroke: HOLE }, strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' };
 
 const ICONS = {
   /* ---------- creator ---------- */
   explore: {
     line: <><circle cx="12" cy="12" r="9" {...S} /><path d="M15.6 8.4 13.3 13.3 8.4 15.6 10.7 10.7Z" {...S} /></>,
-    solid: <><circle cx="12" cy="12" r="9.9" {...F} /><path d="M15.6 8.4 13.3 13.3 8.4 15.6 10.7 10.7Z" fill={HOLE} stroke={HOLE} strokeWidth="1.2" strokeLinejoin="round" /></>,
+    solid: <><circle cx="12" cy="12" r="9.9" {...F} /><path d="M15.6 8.4 13.3 13.3 8.4 15.6 10.7 10.7Z" style={{ fill: HOLE, stroke: HOLE }} strokeWidth="1.2" strokeLinejoin="round" /></>,
   },
   mine: {
     line: <><rect x="3.8" y="7.6" width="16.4" height="12.6" rx="3.6" {...S} /><path d="M7.4 4.2h9.2" {...S} /></>,
@@ -20,7 +20,7 @@ const ICONS = {
   },
   wallet: {
     line: <><rect x="3" y="6.2" width="18" height="13.8" rx="4" {...S} /><path d="M6 6.2 15.4 3.6a1.6 1.6 0 0 1 2 1.2l.3 1.4" {...S} /><path d="M21 11.2h-3.6a1.9 1.9 0 0 0 0 3.8H21" {...S} /></>,
-    solid: <><rect x="2.1" y="5.3" width="19.8" height="15.6" rx="4.6" {...F} /><path d="M5.2 5.4 15.2 2.7a1.7 1.7 0 0 1 2.1 1.2l.4 1.5Z" {...F} /><circle cx="17.2" cy="13.1" r="1.25" fill={HOLE} /></>,
+    solid: <><rect x="2.1" y="5.3" width="19.8" height="15.6" rx="4.6" {...F} /><path d="M5.2 5.4 15.2 2.7a1.7 1.7 0 0 1 2.1 1.2l.4 1.5Z" {...F} /><circle cx="17.2" cy="13.1" r="1.25" style={{ fill: HOLE }} /></>,
   },
   you: {
     line: <><circle cx="12" cy="8" r="3.8" {...S} /><path d="M4.6 20.3c.9-3.6 3.9-5.8 7.4-5.8s6.5 2.2 7.4 5.8" {...S} /></>,
@@ -29,7 +29,7 @@ const ICONS = {
   /* ---------- brand ---------- */
   home: {
     line: <><path d="M4 10.4 12 4l8 6.4V18a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 18Z" {...S} /><path d="M10 20.6v-4.4a2 2 0 0 1 4 0v4.4" {...S} /></>,
-    solid: <><path d="M3.1 10 12 2.9l8.9 7.1V18a3.5 3.5 0 0 1-3.5 3.5H6.6A3.5 3.5 0 0 1 3.1 18Z" {...F} /><path d="M10.1 21.5v-5.2a1.9 1.9 0 0 1 3.8 0v5.2Z" fill={HOLE} /></>,
+    solid: <><path d="M3.1 10 12 2.9l8.9 7.1V18a3.5 3.5 0 0 1-3.5 3.5H6.6A3.5 3.5 0 0 1 3.1 18Z" {...F} /><path d="M10.1 21.5v-5.2a1.9 1.9 0 0 1 3.8 0v5.2Z" style={{ fill: HOLE }} /></>,
   },
   approve: {
     line: <><path d="M3.6 13.4 5.8 6.5a2.6 2.6 0 0 1 2.5-1.8h7.4a2.6 2.6 0 0 1 2.5 1.8l2.2 6.9V18a2.6 2.6 0 0 1-2.6 2.6H6.2A2.6 2.6 0 0 1 3.6 18Z" {...S} /><path d="M3.6 13.4H8l1.4 2.4h5.2l1.4-2.4h4.4" {...S} /><path d="m9.6 9.4 1.7 1.7 3.2-3.2" {...S} /></>,
@@ -47,7 +47,7 @@ const ICONS = {
   /* ---------- admin ---------- */
   area: {
     line: <><path d="M12 20.8s-6.6-5.6-6.6-11a6.6 6.6 0 0 1 13.2 0c0 5.4-6.6 11-6.6 11Z" {...S} /><circle cx="12" cy="9.8" r="2.3" {...S} /></>,
-    solid: <><path d="M12 22s-7.5-6.1-7.5-12.2a7.5 7.5 0 0 1 15 0C19.5 15.9 12 22 12 22Z" {...F} /><circle cx="12" cy="9.8" r="2.4" fill={HOLE} /></>,
+    solid: <><path d="M12 22s-7.5-6.1-7.5-12.2a7.5 7.5 0 0 1 15 0C19.5 15.9 12 22 12 22Z" {...F} /><circle cx="12" cy="9.8" r="2.4" style={{ fill: HOLE }} /></>,
   },
   queue: {
     line: <><path d="M10.5 7h9.5M10.5 12h9.5M10.5 17h6" {...S} /><path d="m3.8 7 1.5 1.5L8 5.8M3.8 12l1.5 1.5L8 10.8" {...S} /><circle cx="5.6" cy="17" r="1.1" fill="currentColor" /></>,
@@ -86,11 +86,15 @@ export function TabIcon({ name, active, size = 24 }) {
 // centre Scan action: four rounded corners + a scan line that idles up and down
 export function ScanIcon({ size = 26 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <path d="M3.8 8.6V7a3.2 3.2 0 0 1 3.2-3.2h1.6M15.4 3.8H17A3.2 3.2 0 0 1 20.2 7v1.6M20.2 15.4V17a3.2 3.2 0 0 1-3.2 3.2h-1.6M8.6 20.2H7A3.2 3.2 0 0 1 3.8 17v-1.6"
-        fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden style={{ overflow: 'visible' }}>
+      {/* corners breathe in time with the bar */}
+      <motion.path d="M3.8 8.6V7a3.2 3.2 0 0 1 3.2-3.2h1.6M15.4 3.8H17A3.2 3.2 0 0 1 20.2 7v1.6M20.2 15.4V17a3.2 3.2 0 0 1-3.2 3.2h-1.6M8.6 20.2H7A3.2 3.2 0 0 1 3.8 17v-1.6"
+        fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"
+        style={{ transformBox: 'view-box', transformOrigin: '12px 12px' }}
+        animate={{ scale: [1, 0.92, 1, 0.92, 1] }} transition={{ repeat: Infinity, duration: 2.6, ease: 'easeInOut' }} />
+      {/* the scan bar, always visible, gliding up and down */}
       <motion.path d="M7.6 12h8.8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"
-        animate={{ y: [-3, 3, -3] }} transition={{ repeat: Infinity, duration: 2.6, ease: 'easeInOut' }} />
+        animate={{ y: [-3.4, 3.4, -3.4] }} transition={{ repeat: Infinity, duration: 2.6, ease: 'easeInOut' }} />
     </svg>
   );
 }

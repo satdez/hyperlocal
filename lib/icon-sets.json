@@ -17,8 +17,12 @@
       "megaphone",
       "hourglass",
       "success",
-      "fire"
-    ]
+      "fire",
+      "restaurant",
+      "gym",
+      "bakery"
+    ],
+    "dark": true
   },
   "flat": {
     "label": "Flat",

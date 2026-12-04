@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { SlidersHorizontal, X, RotateCcw } from 'lucide-react';
 import { ROLES, PARENT } from '../components/screens';
-import { StatusBar, TabBar, TAB_SETS, tabIndex, Toast, useToast, IconStyle, ICON_STYLES } from '../components/ui';
+import { StatusBar, TabBar, TAB_SETS, tabIndex, Toast, useToast, IconStyle, ICON_STYLES, Theme } from '../components/ui';
 import { CAMPAIGNS, DEFAULT_SCENARIO } from '../lib/data';
 
 const roleOf = (id) => Object.keys(ROLES).find((r) => ROLES[r].screens.some((s) => s[0] === id));
@@ -38,6 +38,8 @@ export default function App() {
   const [scale, setScale] = useState(1);
   const [icons, setIconsState] = useState('line'); // icon style preference, kept across reloads
   const setIcons = (v) => { setIconsState(v); try { localStorage.setItem('solo.icons', v); } catch {} };
+  const [theme, setThemeState] = useState('dark'); // app theme preference, kept across reloads
+  const setTheme = (v) => { setThemeState(v); try { localStorage.setItem('solo.theme', v); } catch {} };
 
   const cur = stack[stack.length - 1];
   const role = roleOf(cur);
@@ -61,6 +63,7 @@ export default function App() {
   };
 
   useEffect(() => {
+    try { const t = localStorage.getItem('solo.theme'); if (t === 'light' || t === 'dark') setThemeState(t); } catch {}
     try { const v = localStorage.getItem('solo.icons'); if (v && ICON_STYLES.some(([id]) => id === v)) setIconsState(v); } catch {}
     const h = window.location.hash.slice(1);
     if (roleOf(h)) setStack([h]);
@@ -96,13 +99,13 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <main className="wrap">
-        <div className="device" style={{ '--s': scale }}>
-          <IconStyle.Provider value={icons}>
+        <div className="device" data-theme={theme} style={{ '--s': scale }}>
+          <Theme.Provider value={theme}><IconStyle.Provider value={icons}>
           <div className="device-screen">
             <div className="topfade" />
             <StatusBar />
             <AnimatePresence initial={false} custom={dir}>
-              <motion.div key={`${cur}-${stack.length}`} className="page" custom={dir} variants={variants} initial="enter" animate="center" exit="exit">
+              <motion.div key={`${cur}-${stack.length}`} className={`page${onTab ? ' tabbed' : ''}`} custom={dir} variants={variants} initial="enter" animate="center" exit="exit">
                 <Screen ctx={ctx} />
               </motion.div>
             </AnimatePresence>
@@ -117,7 +120,7 @@ export default function App() {
             <Toast msg={toastMsg} />
             <div className="home-ind" />
           </div>
-          </IconStyle.Provider>
+          </IconStyle.Provider></Theme.Provider>
           <img src="/bezel-iphone17.png" className="bezel" alt="" draggable={false} />
         </div>
 
@@ -140,6 +143,13 @@ export default function App() {
               <select value={camp.id} onChange={(e) => setCamp(CAMPAIGNS.find((c) => c.id === e.target.value))}>
                 {CAMPAIGNS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
+            </div>
+            <div className="opt"><span>Theme</span>
+              <div className="opt-seg">
+                {[['dark', 'Dark'], ['light', 'Light']].map(([id, l]) => (
+                  <button key={id} className={theme === id ? 'on' : ''} onClick={() => setTheme(id)}>{l}</button>
+                ))}
+              </div>
             </div>
             <div className="opt"><span>Icons</span>
               <div className="opt-seg">

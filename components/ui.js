@@ -17,15 +17,30 @@ export const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch {} };
 export { ICON_SETS };
 export const ICON_STYLES = [['line', 'Line'], ...Object.entries(ICON_SETS).map(([id, s]) => [id, s.label || id])];
 export const IconStyle = createContext('line');
+// App theme ('dark' | 'light'). A set marked `"dark": true` in icon-sets.json has a dark-theme variant in
+// public/icons/<set>/dark/ (made by `node scripts/theme-icons.mjs --set <id>`), served in dark theme.
+export const Theme = createContext('dark');
 export const useIllustrated = () => useContext(IconStyle) !== 'line';
 // Illustrated icons carry detail and some built-in padding, so they render larger than the line size asked for.
 // `fixed` opts out (for layouts that already size the illustration on purpose).
 const illusSize = (s) => Math.round(s * (s <= 24 ? 1.45 : s < 36 ? 1.5 : 1.2));
+// Solo's own location pin: the same shape as the pin "O" in the HYPER LOCAL logo (round head, point, centre dot).
+export function PinIcon({ size = 14, className = '' }) {
+  return (
+    <svg className={`pin-ico ${className}`} width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 21.5 L5.9 13.4 A7.6 7.6 0 1 1 18.1 13.4 Z" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
+      <circle cx="12" cy="9" r="2.6" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function Glyph({ name, size = 24, color, stroke, style, fixed }) {
   const set = useContext(IconStyle);
+  const theme = useContext(Theme);
   if (set !== 'line' && ICON_SETS[set]?.icons.includes(name)) {
     const px = fixed ? size : illusSize(size);
-    return <img src={`/icons/${set}/${name}.png`} width={px} height={px} alt="" draggable={false} style={{ objectFit: 'contain', flex: 'none', ...style }} />;
+    const dir = theme === 'dark' && ICON_SETS[set].dark ? `${set}/dark` : set;
+    return <img src={`/icons/${dir}/${name}.png`} className={`ill ill-${set}`} width={px} height={px} alt="" draggable={false} style={{ objectFit: 'contain', flex: 'none', ...style }} />;
   }
   if (GLYPHS[name] || name === 'verified') return <SoloGlyph name={name} size={size} color={color} stroke={stroke} style={style} />;
   return <Sparkles size={size * 0.8} color={color} strokeWidth={stroke ?? 1.75} style={style} />;
@@ -234,9 +249,9 @@ export function Ring({ v, max, size = 44, stroke = 4 }) {
 /* ---------- drawn check ---------- */
 export const DrawCheck = ({ size = 96, delay = 0.1 }) => (
   <motion.svg width={size} height={size} viewBox="0 0 96 96" initial="h" animate="s">
-    <motion.circle cx="48" cy="48" r="44" fill="#fff"
-      variants={{ h: { scale: 0 }, s: { scale: 1, transition: { ...spring, stiffness: 300, damping: 14, delay } } }} style={{ originX: '50%', originY: '50%' }} />
-    <motion.path d="M30 49 L43 62 L67 36" fill="none" stroke="#000" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"
+    <motion.circle cx="48" cy="48" r="44" style={{ fill: 'var(--hi)', originX: '50%', originY: '50%' }}
+      variants={{ h: { scale: 0 }, s: { scale: 1, transition: { ...spring, stiffness: 300, damping: 14, delay } } }} />
+    <motion.path d="M30 49 L43 62 L67 36" fill="none" style={{ stroke: 'var(--on-hi)' }} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"
       variants={{ h: { pathLength: 0 }, s: { pathLength: 1, transition: { duration: 0.45, ease: 'easeOut', delay: delay + 0.25 } } }} />
   </motion.svg>
 );
@@ -304,7 +319,6 @@ export function TabBar({ ctx, on, tabs, center }) {
               <TabIcon name={icon} active={on === id} />
             </motion.span>
             <small>{l}</small>
-            {on === id && <motion.i layoutId="tabdot" className="tabdot" transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
           </Tap>
         </span>
       ))}

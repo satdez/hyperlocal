@@ -3,13 +3,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate } from 'motion/react';
 import {
   Bell, ChevronRight, ChevronLeft, X, MapPin, Check, ImagePlus, Copy, ArrowUpRight, Clock, LogOut, Zap, Eye,
-  Navigation, ShieldCheck, RotateCcw, FileText,
+  ShieldCheck, RotateCcw, FileText,
 } from 'lucide-react';
 import MapView from './MapView';
 import { CAMPAIGNS, CATS, ME, photosOf } from '../lib/data';
 import {
   Tap, Btn, IconBtn, Header, Big, Img, Avatar, List, Item, Count, Segment, Pills, Ring, DrawCheck, Confetti,
-  Glyph, IgGlyph, CreatorTabs, haptic, spring, soft, useToast, Toast, Logo,
+  Glyph, IgGlyph, CreatorTabs, haptic, spring, soft, useToast, Toast, Logo, PinIcon,
 } from './ui';
 
 const byId = (id) => CAMPAIGNS.find((c) => c.id === id);
@@ -37,7 +37,7 @@ export function Home({ ctx }) {
       </div>
 
       <Tap className="area" scale={0.98} onClick={() => ctx.go('map')}>
-        <h1>Indiranagar</h1><Navigation size={18} className="muted" />
+        <LivePin /><h1>Indiranagar</h1>
       </Tap>
 
       <Pills opts={CATS} val={cat} set={setCat} />
@@ -53,7 +53,7 @@ export function Home({ ctx }) {
                 <div className="hero-meta">
                   <Logo c={c} size={44} />
                   <h3>{c.name} <Verified c={c} /></h3>
-                  <p>{c.area} · {c.dist}</p>
+                  <p className="loc"><PinIcon />{c.area} · {c.dist}</p>
                   <span className={`reward ${isFull(c, ctx.sc) ? 'off' : ''}`}>
                     {isFull(c, ctx.sc) ? 'Full' : <><Glyph name="gift" size={16} />{c.story}</>}
                   </span>
@@ -84,9 +84,54 @@ export function Home({ ctx }) {
         <div><b>@IndiranagarEats</b><span>Best of this week</span></div>
         <ArrowUpRight size={18} />
       </Tap>
+      <StickerFooter />
       <div className="tabspace" />
       <CreatorTabs ctx={ctx} on="home" />
     </div>
+  );
+}
+
+/* End-of-feed sign-off: the Solo wordmark fading in from nothing, with the sticker set lining the bottom edge,
+   climbing the sides and dipping in the middle. Each sticker pops up from below on its own spring, then idles;
+   drag one and it springs back. */
+const STICKERS = [
+  // name, left %, bottom px (negative = tucked under the edge), width px, rest rotation, z
+  ['rock', -8, -30, 128, -10, 2],
+  ['phone', -5, 64, 76, -20, 3],
+  ['like', 17, -12, 66, -12, 5],
+  ['ringlight', 20, -10, 70, -8, 1],
+  ['swirl', 31, -34, 98, 10, 3],
+  ['mic', 45, -16, 38, 24, 1],
+  ['camera', 47, -26, 90, 4, 4],
+  ['splat', 60, -22, 84, -12, 2],
+  ['megaphone', 63, 6, 66, -10, 3],
+  ['bush', 70, -28, 124, 4, 5],
+  ['ringcup', 77, 34, 62, 10, 3],
+  ['chat', 84, 96, 58, 14, 4],
+];
+// pop the sides first, then work in toward the middle
+const popOrder = (x) => Math.abs(x + 4 - 46);
+
+function StickerFooter() {
+  return (
+    <motion.footer className="sticker-foot" initial="out" whileInView="in" viewport={{ once: true, amount: 0.3 }}>
+      <motion.div className="sticker-mark" role="img" aria-label="Solo"
+        variants={{ out: { y: 24, opacity: 0 }, in: { y: 0, opacity: 1, transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } } }} />
+      <p className="sticker-tag">Made for creators, around the corner</p>
+      <div className="sticker-pile">
+        {STICKERS.map(([n, x, y, w, r, z]) => (
+          <motion.div key={n} className="sticker" style={{ left: `${x}%`, bottom: y, width: w, zIndex: z }}
+            variants={{
+              out: { y: 120 + w, rotate: r + (x < 45 ? -30 : 30) },
+              in: { y: 0, rotate: r, transition: { type: 'spring', stiffness: 240, damping: 15, delay: 0.25 + (46 - popOrder(x)) * 0.014 } },
+            }}
+            drag dragSnapToOrigin dragElastic={0.6} whileDrag={{ scale: 1.15, rotate: 0, zIndex: 20 }} whileTap={{ scale: 1.08 }}
+            onDragStart={() => haptic()}>
+            <img src={`/stickers/${n}.png`} alt="" draggable={false} style={{ animationDelay: `${1.8 + (x + 10) * 0.031}s` }} />
+          </motion.div>
+        ))}
+      </div>
+    </motion.footer>
   );
 }
 
@@ -163,7 +208,7 @@ export function Campaign({ ctx }) {
               <Logo c={c} size={56} />
               <div>
                 <h1 className="title">{c.name} <Verified c={c} size={22} /></h1>
-                <p className="muted">{c.by && `${c.by} · `}{c.area} · {c.dist}</p>
+                <p className="muted loc">{c.by && `${c.by} · `}<PinIcon />{c.area} · {c.dist}</p>
               </div>
             </div>
           </motion.div>
@@ -199,7 +244,7 @@ export function Campaign({ ctx }) {
             <span className="ico-tile"><FileText size={20} /></span>
             <div className="lrow-txt"><b>Creator brief</b></div><ChevronRight size={18} className="muted" />
           </Tap>
-          <div style={{ height: 110 }} />
+          <div className="dock-space" />
         </div>
       </div>
 
@@ -346,7 +391,7 @@ export function Tasks({ ctx }) {
           return (
             <Item key={t} className={`todo ${on ? 'on' : ''}`} onClick={() => tog(i)}>
               <span className="box">
-                <svg width="16" height="16" viewBox="0 0 16 16"><motion.path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="#000" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"
+                <svg width="16" height="16" viewBox="0 0 16 16"><motion.path d="M3 8.5 L6.5 12 L13 4.5" fill="none" style={{ stroke: 'var(--on-hi)' }} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"
                   initial={false} animate={{ pathLength: on ? 1 : 0 }} transition={{ duration: 0.25 }} /></svg>
               </span>
               <b>{t}</b>
@@ -611,5 +656,19 @@ export function Profile({ ctx }) {
       <div className="tabspace" />
       <CreatorTabs ctx={ctx} on="profile" />
     </div>
+  );
+}
+
+// location pin before the area name: drops in on load, then hops now and then over a ripple, like a live "you are here"
+function LivePin() {
+  return (
+    <span className="livepin" aria-hidden>
+      <i className="livepin-ring" />
+      <i className="livepin-shadow" />
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <path d="M12 21.5 L5.9 13.4 A7.6 7.6 0 1 1 18.1 13.4 Z" fill="currentColor" />
+        <circle cx="12" cy="9" r="2.8" style={{ fill: 'var(--bg)' }} />
+      </svg>
+    </span>
   );
 }

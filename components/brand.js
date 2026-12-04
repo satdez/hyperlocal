@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Bell, Plus, Minus, ChevronRight, X, Check, Download, Camera, ShieldCheck, Bot } from 'lucide-react';
-import { CAMPAIGNS, SUBMISSIONS, photosOf } from '../lib/data';
+import { CAMPAIGNS, CATS, SUBMISSIONS, photosOf } from '../lib/data';
 import {
   Tap, Btn, IconBtn, Header, Big, Img, Avatar, List, Item, Count, Segment, Ring, DrawCheck, Glyph, IgGlyph,
   TabSpace, Pills, SwipeCard, spring, soft, useToast, Toast, haptic, Logo,
@@ -41,7 +41,7 @@ export function BOnboard({ ctx }) {
       <Tap as="div" className="cover-pick" scale={0.98} onClick={() => ctx.toast('Cover updated')}><Img src={F.cover} className="fill" /><div className="shade" /><span><Camera size={18} /></span></Tap>
       <label className="field"><Logo c={F} size={32} /><input defaultValue={`${F.name} ${F.by}`.trim()} /></label>
       <label className="field ig"><IgGlyph /><input defaultValue={F.handle} /></label>
-      <Pills opts={[{ id: 'Cafe', icon: 'cafe' }, { id: 'Salon', icon: 'salon' }, { id: 'Game zone', icon: 'gamezone' }]} val={cat} set={setCat} />
+      <Pills opts={CATS.filter((c) => c.id !== 'All')} val={cat} set={setCat} />
       <List className="group">
         <Item className="grow"><span className="ico-tile"><Glyph name="qr" size={20} /></span><b>Standees</b><span className="status ok">Booked</span></Item>
         <Item className="grow"><span className="ico-tile"><ShieldCheck size={20} /></span><b>Staff training</b><span className="muted">1 hr</span></Item>
@@ -57,9 +57,9 @@ const Spark = () => {
   const d = pts.map((v, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1)) * 300} ${60 - v}`).join(' ');
   return (
     <svg viewBox="0 0 300 64" className="spark" preserveAspectRatio="none">
-      <defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ffffff" stopOpacity=".35" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" /></linearGradient></defs>
+      <defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style={{ stopColor: 'var(--text)', stopOpacity: 0.3 }} /><stop offset="1" style={{ stopColor: 'var(--text)', stopOpacity: 0 }} /></linearGradient></defs>
       <motion.path d={`${d} L300 64 L0 64 Z`} fill="url(#sg)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8, duration: 0.6 }} />
-      <motion.path d={d} fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.1 }} />
+      <motion.path d={d} fill="none" style={{ stroke: 'var(--text)' }} strokeWidth="2.5" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.1 }} />
     </svg>
   );
 };
