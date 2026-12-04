@@ -36,7 +36,7 @@ export default function App() {
   const [camp, setCamp] = useState(CAMPAIGNS[0]);
   const [panel, setPanel] = useState(false);
   const [scale, setScale] = useState(1);
-  const [icons, setIconsState] = useState('line'); // icon style preference, kept across reloads
+  const [icons, setIconsState] = useState('3d'); // icon style preference, kept across reloads
   const setIcons = (v) => { setIconsState(v); try { localStorage.setItem('solo.icons', v); } catch {} };
   const [theme, setThemeState] = useState('dark'); // app theme preference, kept across reloads
   const setTheme = (v) => { setThemeState(v); try { localStorage.setItem('solo.theme', v); } catch {} };
