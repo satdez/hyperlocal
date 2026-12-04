@@ -38,7 +38,7 @@ export default function App() {
   const [scale, setScale] = useState(1);
   const [icons, setIconsState] = useState('3d'); // icon style preference, kept across reloads
   const setIcons = (v) => { setIconsState(v); try { localStorage.setItem('solo.icons', v); } catch {} };
-  const [theme, setThemeState] = useState('dark'); // app theme preference, kept across reloads
+  const [theme, setThemeState] = useState('light'); // app theme preference, kept across reloads
   const setTheme = (v) => { setThemeState(v); try { localStorage.setItem('solo.theme', v); } catch {} };
 
   const cur = stack[stack.length - 1];
