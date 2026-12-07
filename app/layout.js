@@ -15,7 +15,7 @@ const gilroy = localFont({
 });
 
 export const metadata = { title: 'Solo Hyperlocal', icons: { icon: '/solo-lime.svg' } };
-export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#000000' };
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#000000', colorScheme: 'dark light' };
 
 export default function RootLayout({ children }) {
   return <html lang="en" className={gilroy.variable}><body>{children}</body></html>;

@@ -6,7 +6,9 @@
     "build": "next build",
     "start": "next start",
     "icons": "node scripts/cut-icons.mjs",
-    "icons:theme": "node scripts/theme-icons.mjs"
+    "icons:theme": "node scripts/theme-icons.mjs",
+    "check:ui": "node scripts/check-ui.mjs",
+    "prebuild": "node scripts/check-ui.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.87.0",

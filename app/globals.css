@@ -2,8 +2,13 @@
   --bg: #000; --s1: #0e0e0e; --s2: #161616; --s3: #222; --line: rgba(255,255,255,.08); --line2: rgba(255,255,255,.14);
   --text: #f5f5f5; --mute: #8b8b8b; --lime: #96FF43; --hi: #f5f5f5; --on-hi: #000; --hole: #0b0b0b; --lime-d: #5cd61c; --red: #ff5a5f; --amber: #ffc24b;
   --r: 20px; --r-lg: 28px;
+  color-scheme: dark; /* declared so phone browsers' auto-dark never repaints our colours */
   --font: var(--font-gilroy, 'Gilroy'), -apple-system, 'SF Pro Display', 'Segoe UI Variable Display', system-ui, sans-serif;
 }
+/* RULE (real-device rendering): an element must look right with backdrop-filter switched OFF.
+   Many Android GPUs/Chrome builds render the blurred backdrop as black, so light/white glass
+   (rgba(255,255,255,x) + backdrop-filter) turns grey. Use solid fills for surfaces; keep
+   backdrop-filter only as polish on DARK glass over photos. Enforced by `npm run check:ui`. */
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 html, body { background: #050505; color: var(--text); font: 15px/1.35 var(--font); -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; }
 button, input, select { font: inherit; color: inherit; }
@@ -331,15 +336,16 @@ h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
   --text: #0b1205; --mute: rgba(11,18,5,.62); --hi: #0b1205; --on-hi: #fff; --s2: rgba(255,255,255,.4); --line: rgba(255,255,255,.55); --glow: #fff;
   background: radial-gradient(90% 55% at 50% 0%, rgba(255,255,255,.45), transparent 70%), linear-gradient(180deg, #b4ff73, #92f040); }
 .payout-top .header { background: transparent !important; }
-.payout-top .views-card, .payout-top .base-card { background: rgba(255,255,255,.32); border-color: var(--line); backdrop-filter: blur(8px); }
-.payout-top .payout-hero { background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.18) 50%); box-shadow: 0 14px 30px -18px rgba(40,90,10,.55); }
+/* solid fills, never backdrop-filter: Android GPUs often render the blurred backdrop as black (see RULE at top) */
+.payout-top .views-card, .payout-top .base-card { background: #d6fbb4; border-color: rgba(255,255,255,.7); }
+.payout-top .payout-hero { background: linear-gradient(180deg, #f3ffe8, #d0fba8 55%, #c4f797); box-shadow: 0 14px 30px -18px rgba(40,90,10,.55); }
 .payout-top .iconbtn, [data-theme="light"] .payout-top .iconbtn:not(.glass) { background: var(--s2); color: var(--text); border: 0; }
 .payout-sheet { position: relative; z-index: 1; flex: none; display: flex; flex-direction: column; gap: 14px; margin: -46px -20px 0; padding: 26px 20px 0;
   border-radius: 28px 28px 0 0; background: var(--bg); box-shadow: 0 -12px 30px -14px rgba(0,0,0,.45); }
 [data-theme="light"] .payout-top { --text: #f5f5f5; --mute: #a3a3a3; --hi: #f5f5f5; --on-hi: #000; --s2: rgba(255,255,255,.1); --line: rgba(255,255,255,.1); --glow: var(--lime);
   background: radial-gradient(90% 55% at 50% 0%, color-mix(in srgb, var(--lime) 18%, transparent), transparent 70%), linear-gradient(180deg, #151515, #0a0a0a); }
-[data-theme="light"] .payout-top .views-card, [data-theme="light"] .payout-top .base-card { background: rgba(255,255,255,.05); }
-[data-theme="light"] .payout-top .payout-hero { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02) 45%); box-shadow: none; }
+[data-theme="light"] .payout-top .views-card, [data-theme="light"] .payout-top .base-card { background: #171717; border-color: rgba(255,255,255,.08); }
+[data-theme="light"] .payout-top .payout-hero { background: linear-gradient(180deg, #232323, #141414 55%); box-shadow: none; }
 [data-theme="light"] .payout-sheet { box-shadow: 0 -12px 30px -16px rgba(0,0,0,.35); }
 /* status bar + top fade flip with the band */
 .device-screen:has(.payout-top) .topfade { background: none !important; }
