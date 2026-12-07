@@ -338,8 +338,9 @@ export const TabSpace = () => <div className="tabspace" />;
 export const CreatorTabs = TabSpace;
 
 /* ---------- drag-to-dismiss style swipe card (used by approvals) ---------- */
-export function SwipeCard({ children, onDecide, z, top }) {
+export function SwipeCard({ children, onDecide, onOpen, z, top }) {
   const x = useMotionValue(0);
+  const dragged = useRef(false); // a tap opens the card, a drag never does
   const rot = useTransform(x, [-200, 200], [-14, 14]);
   const yes = useTransform(x, [30, 120], [0, 1]);
   const no = useTransform(x, [-120, -30], [1, 0]);
@@ -347,12 +348,14 @@ export function SwipeCard({ children, onDecide, z, top }) {
   return (
     <motion.div className="swipe" style={{ x, rotate: rot, zIndex: z }} drag={top ? 'x' : false} dragMomentum={false}
       initial={{ scale: top ? 0.92 : 0.94, y: top ? 18 : 30, opacity: 0 }} animate={{ scale: top ? 1 : 0.94, y: top ? 0 : 14, opacity: 1 }} transition={spring}
+      onPointerDown={() => { dragged.current = false; }} onDragStart={() => { dragged.current = true; }}
+      onTap={() => { if (top && !dragged.current && Math.abs(x.get()) < 4) onOpen?.(); }}
       onDragEnd={(_, i) => {
         if (Math.abs(i.offset.x) > 110 || Math.abs(i.velocity.x) > 600) fling(Math.sign(i.offset.x) || 1);
         else animate(x, 0, spring);
       }}>
       <motion.b className="stamp yes" style={{ opacity: yes }}>APPROVE</motion.b>
-      <motion.b className="stamp no" style={{ opacity: no }}>REJECT</motion.b>
+      <motion.b className="stamp no" style={{ opacity: no }}>REDO</motion.b>
       {children(fling)}
     </motion.div>
   );

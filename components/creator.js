@@ -1,12 +1,12 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate, useMotionValueEvent, animate } from 'motion/react';
 import {
   Bell, ChevronRight, ChevronLeft, X, MapPin, Check, ImagePlus, Copy, ArrowUpRight, Clock, LogOut, Zap, Eye,
-  ShieldCheck, RotateCcw, FileText,
+  ShieldCheck, RotateCcw, FileText, Ban, Video, CirclePlay, Wallet as WalletIco, Store, UserPlus, Send, Lock, TriangleAlert,
 } from 'lucide-react';
 import MapView from './MapView';
-import { CAMPAIGNS, CATS, ME, photosOf } from '../lib/data';
+import { CAMPAIGNS, CATS, ME, MILESTONES, REEL_BASE, photosOf } from '../lib/data';
 import {
   Tap, Btn, IconBtn, Header, Big, Img, Avatar, List, Item, Count, Segment, Pills, Ring, DrawCheck, Confetti,
   Glyph, IgGlyph, CreatorTabs, haptic, spring, soft, useToast, Toast, Logo, PinIcon,
@@ -15,7 +15,8 @@ import {
 const byId = (id) => CAMPAIGNS.find((c) => c.id === id);
 const AREA_SHOTS = [byId('glens').gallery[1], byId('locobear').gallery[0], byId('smoor').gallery[0]];
 
-const isFull = (c, sc) => sc.full || c.slots[0] >= c.slots[1];
+// full = no slots left, or the pilot outlet's budget cap was hit (offer auto-paused)
+const isFull = (c, sc) => sc.full || c.slots[0] >= c.slots[1] || (sc.capHit && c.pilot);
 const isReel = (sc) => sc.format === 'reel';
 // focus a field only once the page has finished sliding in, and without scrolling: focusing mid-transition makes the
 // browser yank the clipped page into view (and on phones the keyboard resizes the viewport mid-slide)
@@ -221,7 +222,7 @@ export function Campaign({ ctx }) {
   useEffect(() => () => document.querySelector('.device-screen')?.classList.remove('topsolid'), []);
   const fmt = [
     { k: 'story', icon: 'story', t: 'Story', r: c.story, w: 'Instant' },
-    { k: 'reel', icon: 'reel', t: 'Reel', r: c.reel, w: 'On views' },
+    { k: 'reel', icon: 'reel', t: 'Reel', r: `${REEL_BASE} credit`, w: `+ up to ₹${c.reel.split('–')[1]} on views` },
   ];
   return (
     <div className="screen flush">
@@ -260,9 +261,9 @@ export function Campaign({ ctx }) {
           </div>
 
           <div className="facts">
-            <div><b>{c.minFollowers >= 1000 ? `${c.minFollowers / 1000}k+` : `${c.minFollowers}+`}</b><small>Followers</small></div>
+            {/* who can join: follower bar on a public account. Solo Coins are a separate, app-wide reward, so not shown here */}
+            <div><b>{c.minFollowers >= 1000 ? `${c.minFollowers / 1000}k+` : `${c.minFollowers}+`}</b><small>Followers, public account</small></div>
             <div className="fact-ring"><Ring v={full ? c.slots[1] : c.slots[0]} max={c.slots[1]} size={40} /><span><b>{full ? 0 : left(c)}</b><small>Slots left</small></span></div>
-            <div><b className="lime">+10</b><small>Solo Coins</small></div>
           </div>
 
           <Tap as="div" className="lrow" scale={0.98} onClick={toggleBrief} aria-expanded={brief}>
@@ -302,6 +303,7 @@ export function Login({ ctx }) {
   const [phone, setPhone] = useState('');
   const [step, setStep] = useState(0);
   const [otp, setOtp] = useState('');
+  const [agree, setAgree] = useState(false);
   const otpRef = useRef(null), phoneRef = useRef(null);
   useLateFocus(phoneRef);
   useLateFocus(otpRef, step === 1, 320);
@@ -316,7 +318,10 @@ export function Login({ ctx }) {
             <label className="bigfield"><span>+91</span>
               <input ref={phoneRef} inputMode="numeric" placeholder="98765 43210" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
             </label>
-            <Btn dis={phone.length < 10} onClick={() => setStep(1)}>Continue</Btn>
+            <Consent on={agree} set={setAgree}>
+              I agree to the <u>Terms</u> and <u>Privacy Policy</u>, and to WhatsApp updates about my posts
+            </Consent>
+            <Btn dis={phone.length < 10 || !agree} onClick={() => setStep(1)}>Continue</Btn>
           </motion.div>
         ) : (
           <motion.div key="o" className="col" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.34, ease: [0.32, 0.72, 0, 1] }}>
@@ -389,8 +394,10 @@ export function Eligibility({ ctx }) {
       <Big sub={`${c.name} needs ${c.minFollowers.toLocaleString()} followers`}>Almost there</Big>
       <div className="meter"><motion.i initial={{ width: 0 }} animate={{ width: `${Math.min(100, (640 / c.minFollowers) * 100)}%` }} transition={{ ...soft, delay: 0.2 }} /></div>
       <p className="muted mt-s"><Count to={640} /> / {c.minFollowers.toLocaleString()}</p>
+      <p className="muted mt-s">Thanks for visiting. Other places nearby take smaller accounts.</p>
       <div className="dock-inline">
         <Btn onClick={() => ctx.go('home', true)}>Campaigns for you</Btn>
+        <Btn kind="ghost" icon={IgGlyph} onClick={() => ctx.toast(`Opening @${c.handle}`)}>Follow @{c.handle}</Btn>
       </div>
     </div>
   );
@@ -398,7 +405,70 @@ export function Eligibility({ ctx }) {
     <div className="screen center">
       <div className="burst"><DrawCheck /><Confetti /></div>
       <Big sub="Slot held for 24 hours">You’re in</Big>
-      <div className="dock-inline"><Btn onClick={() => ctx.go('tasks', false, true)}>Start</Btn></div>
+      <div className="dock-inline"><Btn onClick={() => ctx.go('rules', false, true)}>Start</Btn></div>
+    </div>
+  );
+}
+
+/* ================= Rules: do's & don'ts + strike policy ================= */
+// a tickable consent line (T&C at sign-in, strike policy before starting)
+function Consent({ on, set, children }) {
+  return (
+    <Tap as="div" className={`consent ${on ? 'on' : ''}`} scale={0.98} onClick={() => set(!on)} role="checkbox" aria-checked={on}>
+      <span className="box">
+        <svg width="14" height="14" viewBox="0 0 16 16"><motion.path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"
+          initial={false} animate={{ pathLength: on ? 1 : 0 }} transition={{ duration: 0.22 }} /></svg>
+      </span>
+      <p>{children}</p>
+    </Tap>
+  );
+}
+
+export function Rules({ ctx }) {
+  const c = ctx.camp, reel = isReel(ctx.sc);
+  const [ok, setOk] = useState(false);
+  const tag = c.handle.split('.')[0];
+  const dos = reel ? [
+    [`Collab with @${c.handle}`, 'Send the collab invite so it shows on both profiles'],
+    ['Draft first, post later', 'Upload your cut here. Post it only once it’s approved'],
+    ['Hashtags', `#${tag} #solocreator #indiranagar`],
+  ] : [
+    [`Tag @${c.handle}`, 'The tag should be clearly visible'],
+    ['Logo or product in frame', 'Show what you got, where you got it'],
+    ['2 lines about the place', 'What you tried and why you like it'],
+  ];
+  const dont = reel ? ['No reposts, stock clips or old footage'] : ['Don’t take it down before 24 hours'];
+  return (
+    <div className="screen">
+      <Header ctx={ctx} title={reel ? 'Reel' : 'Story'} />
+      <Big>Do’s and don’ts</Big>
+      <List className="rules">
+        {dos.map(([t, d]) => (
+          <Item key={t} className="rule"><span><Check size={14} strokeWidth={3} /></span><div><b>{t}</b><p>{d}</p></div></Item>
+        ))}
+        {dont.map((t) => <Item key={t} className="rule no"><span><X size={14} strokeWidth={3} /></span><div><b>{t}</b></div></Item>)}
+      </List>
+      {reel && (
+        <>
+          <Tap as="div" className="lrow" scale={0.98} onClick={() => ctx.toast('Opening reference reels')}>
+            <span className="ico-tile"><CirclePlay size={20} /></span>
+            <div className="lrow-txt"><b>Reference reels</b><span>3 that did well here</span></div>
+            <ChevronRight size={18} className="muted" />
+          </Tap>
+          <div className="paybox">
+            <b>How you get paid</b>
+            <p className="base-line"><Check size={14} strokeWidth={3} /><span><b>{REEL_BASE} credit at {c.name}</b> for every approved reel, whatever the views.</span></p>
+            <p>Plus a cash bonus for the views you reach by day 7:</p>
+            <div className="miles">{MILESTONES.map(([v, amt]) => <span key={v}><b>{amt}</b><small>{v / 1000}k views</small></span>)}</div>
+          </div>
+        </>
+      )}
+      <div className="disclaimer">
+        <TriangleAlert size={18} />
+        <p><b>If the {reel ? 'reel is deleted within 2 months' : 'story is deleted within 24 hours'}, it’s disqualified.</b> After 3 disqualifications you can’t join campaigns for 3 months.</p>
+      </div>
+      <Consent on={ok} set={setOk}>I’ve read these and accept the strike policy</Consent>
+      <div className="cta-dock"><Btn dis={!ok} onClick={() => ctx.go('tasks', false, true)}>Start</Btn></div>
     </div>
   );
 }
@@ -414,12 +484,15 @@ function useCountdown(sec) {
 export function Tasks({ ctx }) {
   const h = ctx.camp.handle, reel = isReel(ctx.sc);
   const d = reel
-    ? [`Tag @${h}`, 'Add #ad disclosure', 'Paste post link']
+    ? [`Collab with @${h}`, 'Add #ad disclosure', 'Hashtags in caption']
     : [`Tag @${h}`, 'Place or product in frame', '1–2 lines about it'];
   const [done, setDone] = useState([]);
   const [shot, setShot] = useState(false);
+  const [link, setLink] = useState('');
   const tog = (i) => setDone(done.includes(i) ? done.filter((x) => x !== i) : [...done, i]);
-  const total = d.length + 1, n = done.length + (shot ? 1 : 0);
+  // stories: the link to the live story is what the store manager verifies; the screenshot is optional backup
+  const linkOk = /instagram\.com\/(stories|s)\//i.test(link) || /^https?:\/\/\S+\.\S+/.test(link);
+  const total = d.length + 1, n = done.length + (reel ? (shot ? 1 : 0) : (linkOk ? 1 : 0));
   const clock = useCountdown(23 * 3600 + 41 * 60 + 12);
   return (
     <div className="screen">
@@ -438,23 +511,35 @@ export function Tasks({ ctx }) {
             </Item>
           );
         })}
-        <Item className={`upload ${shot ? 'on' : ''}`} onClick={() => setShot(!shot)}>
+        {!reel && (
+          <Item className={`linkfield ${linkOk ? 'on' : ''}`}>
+            <span className="ig"><IgGlyph size={20} /></span>
+            <input placeholder="Paste your story link" value={link} inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false}
+              onChange={(e) => setLink(e.target.value.trim())} aria-label="Story link" />
+            {link
+              ? <Tap className="linkfield-btn ghost" scale={0.9} onClick={() => setLink('')} aria-label="Clear link"><X size={16} /></Tap>
+              : <Tap className="linkfield-btn" scale={0.9} onClick={() => { setLink(`https://instagram.com/stories/${ME.handle}/3412987`); haptic(10); }}>Paste</Tap>}
+          </Item>
+        )}
+        {!reel && link && !linkOk && <p className="field-err">That doesn’t look like a link. Copy it from your story’s ••• menu.</p>}
+        <Item className={`upload ${shot ? 'on' : ''} ${reel ? '' : 'sm'}`} onClick={() => setShot(!shot)}>
           <AnimatePresence mode="wait">
             {shot ? (
               <motion.div key="s" className="upload-shot" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={spring}>
                 <img src={photosOf(ctx.camp)[0]} alt="" /><span><Check size={16} strokeWidth={3} /></span>
+                {reel && <em className="dur"><Video size={13} /> 0:24 draft</em>}
               </motion.div>
             ) : (
               <motion.div key="e" className="upload-empty" exit={{ opacity: 0 }}>
-                <ImagePlus size={26} strokeWidth={1.6} /><b>{reel ? 'Add link' : 'Add screenshot'}</b>
+                {reel ? <Video size={26} strokeWidth={1.6} /> : <ImagePlus size={26} strokeWidth={1.6} />}<b>{reel ? 'Upload draft' : 'Add screenshot'}</b>{!reel && <small>Optional</small>}
               </motion.div>
             )}
           </AnimatePresence>
         </Item>
       </List>
-      {!reel && <p className="hint"><ShieldCheck size={14} /> Keep it up 24h</p>}
+      <p className="hint"><ShieldCheck size={14} /> {reel ? 'Don’t post yet. We’ll tell you when.' : 'The store manager checks this link. Keep it up 24h.'}</p>
       <div className="cta-dock">
-        <Btn dis={n < total} onClick={() => ctx.go('review', false, true)}>{n < total ? `${n}/${total}` : 'Submit'}</Btn>
+        <Btn dis={n < total} onClick={() => ctx.go('review', false, true)}>{n < total ? `${n}/${total}` : reel ? 'Send draft' : 'Submit'}</Btn>
       </div>
     </div>
   );
@@ -464,7 +549,7 @@ export function Tasks({ ctx }) {
 export function Review({ ctx }) {
   const managed = ctx.sc.tier === 'managed', reel = isReel(ctx.sc);
   const steps = reel
-    ? ['Submitted', managed ? 'WLDD review' : 'Outlet review', '10-day views', 'Payout']
+    ? ['Draft sent', managed ? 'WLDD review' : 'Outlet review', 'Go live', '7-day views', 'Payout']
     : ['Submitted', 'AI check', managed ? 'WLDD approves' : 'Counter approves', 'Reward'];
   return (
     <div className="screen">
@@ -473,7 +558,7 @@ export function Review({ ctx }) {
         <motion.div className="hour" animate={{ rotate: [0, 0, 180, 180] }} transition={{ repeat: Infinity, duration: 2.6, times: [0, 0.4, 0.6, 1], ease: 'easeInOut' }}>
           <Glyph name="hourglass" size={64} color="var(--text)" stroke={1.4} />
         </motion.div>
-        <Big sub="We’ll ping you on WhatsApp">In review</Big>
+        <Big sub="Usually within 2 hours. We’ll ping you on WhatsApp.">Under review</Big>
         <div className="steps">
           {steps.map((s, i) => (
             <motion.div key={s} className={`step ${i === 0 ? 'done' : i === 1 ? 'now' : ''}`} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ ...soft, delay: 0.1 + i * 0.07 }}>
@@ -534,36 +619,47 @@ function Coupon({ title, code, onCopy }) {
 export function Result({ ctx }) {
   const c = ctx.camp;
   const [toast, show] = useToast();
-  if (ctx.sc.approval === 'rejected') return (
+  const reel = isReel(ctx.sc), ap = ctx.sc.approval;
+  // reels get feedback on the draft; a story can only be asked to redo
+  if (ap === 'feedback' && reel) return (
+    <div className="screen">
+      <Header ctx={ctx} back={false} title="Reel draft" />
+      <Big sub="Fix these and send the draft again. Your slot is held for 48 hours.">Action required</Big>
+      <motion.div className="note" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...soft, delay: 0.1 }}>
+        <div className="note-head"><Logo c={c} size={32} /><b>{c.name}</b><small>12 min ago</small></div>
+        <ul>
+          <li>Open on the cold brew pour in the first 2 seconds</li>
+          <li>Keep the logo in the last shot</li>
+        </ul>
+        <p>“Love the vibe, just make the coffee the hero.”</p>
+      </motion.div>
+      <Tap as="div" className="lrow" scale={0.98} onClick={() => ctx.toast('Playing your draft')}>
+        <span className="ico-tile"><CirclePlay size={20} /></span>
+        <div className="lrow-txt"><b>Your draft</b><span>0:24 · sent 2h ago</span></div>
+        <ChevronRight size={18} className="muted" />
+      </Tap>
+      <div className="cta-dock two">
+        <Btn kind="ghost" onClick={() => ctx.go('mine', true)}>Later</Btn>
+        <Btn icon={RotateCcw} onClick={() => { ctx.setSc({ approval: 'approved' }); ctx.go('tasks', false, true); }}>Resubmit</Btn>
+      </div>
+    </div>
+  );
+  if (ap !== 'approved') return (
     <div className="screen center">
       <motion.div className="warn-ico" initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ ...spring, damping: 12 }}><RotateCcw size={56} strokeWidth={1.6} /></motion.div>
-      <Big sub={`Tag @${c.handle} and post again`}>One fix</Big>
+      <Big sub={`${c.name} asked for one change`}>One fix</Big>
+      <div className="note left">
+        <small>Reason</small>
+        <p>The @{c.handle} tag isn’t visible. Tag it so it’s readable and post again.</p>
+      </div>
       <div className="dock-inline two">
         <Btn kind="ghost" onClick={() => ctx.go('home', true)}>Later</Btn>
-        <Btn onClick={() => ctx.go('tasks', false, true)}>Fix</Btn>
+        <Btn onClick={() => { ctx.setSc({ approval: 'approved' }); ctx.go('tasks', false, true); }}>Resubmit</Btn>
       </div>
     </div>
   );
-  if (isReel(ctx.sc)) return (
-    <div className="screen">
-      <Header ctx={ctx} back={false} title="Reel live" />
-      <div className="views-card">
-        <Eye size={20} className="muted" />
-        <h1 className="huge"><Count to={3240} /></h1>
-        <small>views · day 1 of 10</small>
-        <div className="meter"><motion.i initial={{ width: 0 }} animate={{ width: '10%' }} transition={{ ...soft, delay: 0.4 }} /></div>
-      </div>
-      <div className="facts">
-        <div><b>{c.reel}</b><small>Est. payout</small></div>
-        <div><b className="lime">+10</b><small>Coins</small></div>
-      </div>
-      <Tap as="div" className="code-card" onClick={() => show('Copied')}>
-        <small>Your code · 10% off for followers</small><b>FRI-PRIYA10</b><Copy size={18} />
-      </Tap>
-      <Toast msg={toast} />
-      <div className="cta-dock"><Btn onClick={() => ctx.go('mine', true)}>Done</Btn></div>
-    </div>
-  );
+  // approved reel draft: now (and only now) it goes live, in its slot
+  if (reel) return <GoLive ctx={ctx} />;
   return (
     <div className="screen flush result">
       <motion.div className="result-bg" initial={{ scale: 1.15 }} animate={{ scale: 1.04 }} transition={{ duration: 6, ease: [0.22, 1, 0.36, 1] }}>
@@ -591,18 +687,281 @@ export function Result({ ctx }) {
   );
 }
 
+/* ================= Reel: go live → 7-day views → payout ================= */
+function GoLive({ ctx }) {
+  const c = ctx.camp;
+  const [link, setLink] = useState('');
+  return (
+    <div className="screen center">
+      <div className="burst"><DrawCheck /><Confetti /></div>
+      <Big sub={`${c.name} approved your draft. Post it in your slot: today, 6–9 pm.`}>Go live now</Big>
+      <div className="col mt">
+        <label className="bigfield sm"><span className="ig"><IgGlyph size={20} /></span>
+          <input placeholder="Paste your reel link" value={link} onChange={(e) => setLink(e.target.value)} />
+        </label>
+        <Tap className="link" onClick={() => setLink('instagram.com/reel/C9xQ2')}>Paste from clipboard</Tap>
+      </div>
+      <div className="dock-inline two">
+        <Btn kind="ghost" onClick={() => ctx.go('mine', true)}>Later</Btn>
+        <Btn dis={!link} icon={Send} onClick={() => ctx.go('views', false, true)}>I’ve posted</Btn>
+      </div>
+    </div>
+  );
+}
+
+// cumulative views at the end of each day (prototype numbers); views lock at the end of day 7
+const DAY_VIEWS = [3240, 7900, 12600, 15800, 18400, 20300, 21480];
+// milestone track: stops sit at equal spacing, progress is linear between them
+const trackPct = (v) => {
+  const stops = [0, ...MILESTONES.map(([m]) => m)];
+  for (let i = 1; i < stops.length; i++) if (v <= stops[i]) return ((i - 1 + (v - stops[i - 1]) / (stops[i] - stops[i - 1])) / (stops.length - 1)) * 100;
+  return 100;
+};
+// custom banknote stack. A real-looking note (paper, border, guilloche, watermark medallion, security
+// thread, corner + big denomination) with a fanned pile underneath; bigger rewards = fatter pile,
+// top tier gets a paper strap like a bank bundle. Colours are fixed paper/ink so it reads the same in both themes.
+const WAVE = (y, a) => { let d = `M5 ${y}`; for (let x = 5, k = 0; x < 107; x += 6, k++) d += ` Q${x + 3} ${y + (k % 2 ? a : -a)} ${x + 6} ${y}`; return d; };
+const FAN = [[0, 0], [2.5, -4], [-2, 3.5], [3, -2.5], [-1.5, 5]];
+function Cash({ amt, layers = 3, band }) {
+  const id = useId().replace(/:/g, '');
+  const n = Math.min(5, layers), num = amt.replace('₹', ''), y0 = 10;
+  return (
+    <svg viewBox="0 0 132 86" className="cash" aria-hidden="true">
+      <defs>
+        <linearGradient id={`p${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ecf9da" /><stop offset=".55" stopColor="#d3efb0" /><stop offset="1" stopColor="#bfe596" /></linearGradient>
+        <radialGradient id={`m${id}`} cx=".4" cy=".35" r=".7"><stop offset="0" stopColor="#fbfff5" /><stop offset="1" stopColor="#cdebab" /></radialGradient>
+      </defs>
+      <ellipse cx="66" cy={y0 + 54 + (n - 1) * 3.2 + 7} rx="50" ry="4" fill="rgba(20,40,5,.22)" />
+      {Array.from({ length: n - 1 }, (_, i) => n - 1 - i).map((k) => (
+        <rect key={k} x={10 + FAN[k][0]} y={y0 + k * 3.2} width="112" height="54" rx="3" fill="#c3e39c" stroke="#8fbd63" strokeWidth=".9"
+          transform={`rotate(${FAN[k][1]} 66 ${y0 + 27 + k * 3.2})`} />
+      ))}
+      <g transform={`translate(10 ${y0})`}>
+        <rect width="112" height="54" rx="3" fill={`url(#p${id})`} stroke="#8fbd63" strokeWidth=".9" />
+        <path d={WAVE(20, 2.2)} fill="none" stroke="#3d7419" strokeWidth=".6" opacity=".18" />
+        <path d={WAVE(27, 2.6)} fill="none" stroke="#3d7419" strokeWidth=".6" opacity=".14" />
+        <path d={WAVE(34, 2.2)} fill="none" stroke="#3d7419" strokeWidth=".6" opacity=".18" />
+        <rect x="4" y="4" width="104" height="46" rx="1.5" fill="none" stroke="#3d7419" strokeWidth=".8" opacity=".4" />
+        <rect x="6" y="6" width="100" height="42" rx="1" fill="none" stroke="#3d7419" strokeWidth=".4" strokeDasharray="1 1.4" opacity=".35" />
+        <circle cx="27" cy="27" r="14.5" fill={`url(#m${id})`} stroke="#3d7419" strokeWidth=".7" strokeOpacity=".35" />
+        <circle cx="27" cy="27" r="10.5" fill="none" stroke="#3d7419" strokeWidth=".6" strokeDasharray="1.2 1.2" opacity=".4" />
+        <text x="27" y="32.5" textAnchor="middle" fontSize="15" fontWeight="700" fill="#3d7419" opacity=".75">₹</text>
+        <line x1="50" y1="0" x2="50" y2="54" stroke="#3d7419" strokeWidth="2.2" strokeDasharray="3.5 2" opacity=".3" />
+        <rect x="57" y="12" width="24" height="2.2" rx="1.1" fill="#3d7419" opacity=".28" />
+        <rect x="57" y="17" width="16" height="2.2" rx="1.1" fill="#3d7419" opacity=".2" />
+        <text x="10" y="14" fontSize="7.5" fontWeight="700" fill="#3d7419" opacity=".7">{num}</text>
+        <text x="104" y="43" textAnchor="end" fontSize={num.length > 3 ? 19 : 23} fontWeight="800" fill="#2f5e12" letterSpacing="-.6">{num}</text>
+        <path d="M0 3 Q0 0 3 0 H40 L14 54 H3 Q0 54 0 51Z" fill="#fff" opacity=".16" />
+        {band && <g><rect x="43" y="-2" width="14" height="58" rx="1" fill="#f6f2e4" stroke="#cfc6a8" strokeWidth=".7" /><rect x="43" y="22" width="14" height="10" fill="#2f5e12" opacity=".85" /></g>}
+      </g>
+    </svg>
+  );
+}
+
+const kViews = (v) => (v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/, '')}k` : `${v}`);
+
+// number that rolls from its last value to the new one
+function Roll({ to }) {
+  const ref = useRef(null), from = useRef(0);
+  useEffect(() => {
+    const c = animate(from.current, to, { duration: 0.9, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => { if (ref.current) ref.current.textContent = Math.round(v).toLocaleString('en-IN'); } });
+    from.current = to; return () => c.stop();
+  }, [to]);
+  return <span ref={ref}>0</span>;
+}
+
+export function Views({ ctx }) {
+  const c = ctx.camp;
+  const [toast, show] = useToast();
+  const [day, setDay] = useState(1);
+  const views = DAY_VIEWS[day - 1], locked = day >= 7;
+  const earned = [...MILESTONES].reverse().find(([m]) => views >= m);
+  const next = MILESTONES.find(([m]) => views < m);
+  const daily = DAY_VIEWS.map((v, i) => v - (DAY_VIEWS[i - 1] || 0));
+  const step = () => { const d = Math.min(7, day + 1); setDay(d); haptic(DAY_VIEWS[d - 1] >= (next?.[0] ?? Infinity) ? 30 : 8); };
+  return (
+    <div className="screen reel-screen">
+      <Header ctx={ctx} back={false} title="Your reel" right={<span className={`chip ${locked ? '' : 'live-chip'}`}>{locked ? <><Lock size={12} /> Locked</> : <><i className="pulse" /> Live</>}</span>} />
+
+      {/* reel + headline numbers, held in one quiet card */}
+      <motion.div className="reel-hero" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={soft}>
+        <div className="reel-thumb">
+          <Img src={photosOf(c)[0]} className="fill" /><div className="shade" />
+          <CirclePlay size={24} className="reel-play" />
+        </div>
+        <div className="reel-stats">
+          {/* top: label + today's movement */}
+          <div className="rs-top">
+            <small>Views</small>
+            {!locked && <span className="rs-delta"><ArrowUpRight size={12} strokeWidth={2.6} />{kViews(daily[day - 1])} today</span>}
+          </div>
+          {/* middle: the number */}
+          <h1 className="huge"><Roll to={views} /></h1>
+          {/* bottom: what's banked, as a row under a hairline */}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={earned?.[1] || 'none'} className="rs-foot" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={soft}>
+              <span className="rs-check"><Check size={12} strokeWidth={3.2} /></span>
+              <b>{earned ? <>{REEL_BASE} + {earned[1]}</> : REEL_BASE}</b>
+              <small>{earned ? 'earned' : 'credit secured'}</small>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </motion.div>
+
+      {/* views bonus: cash stacks over a live track. no card, the art carries it */}
+      <section className="goal">
+        <div className="goal-head">
+          <b>Views bonus</b>
+          <small>{locked ? <>Final <b>{earned?.[1] || 'none'}</b></> : next ? <><b>{(next[0] - views).toLocaleString('en-IN')}</b> views to {next[1]}</> : 'Top bonus reached'}</small>
+        </div>
+        <div className="goal-row">
+          {[[0, REEL_BASE, 'Secured'], ...MILESTONES.map(([m, amt]) => [m, amt, `${kViews(m)} views`])].map(([m, amt, sub], i) => {
+            const hit = views >= m, isNext = !locked && next?.[0] === m;
+            return (
+              <div key={m} className={`gtile ${hit ? 'hit' : isNext ? 'next' : 'locked'}`}>
+                <motion.span className="gart" animate={isNext ? { y: [0, -3, 0], rotate: -9 } : hit && i ? { scale: [1, 1.18, 1], rotate: 0 } : { rotate: 0 }}
+                  transition={isNext ? { y: { duration: 2, repeat: Infinity, ease: 'easeInOut' }, rotate: soft } : { duration: 0.45 }}>
+                  <Cash amt={amt} layers={i + 2} band={i === 3} />
+                  {hit && <motion.i className="gbadge" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...spring, damping: 12 }}><Check size={10} strokeWidth={3.6} /></motion.i>}
+                </motion.span>
+                <b>{amt}</b>
+                {!hit && <small>{sub}</small>}
+              </div>
+            );
+          })}
+        </div>
+        <div className="gtrack">
+          <motion.i className="gtrack-fill" initial={{ width: 0 }} animate={{ width: `${12.5 + trackPct(views) * 0.75}%` }} transition={{ ...soft, delay: 0.15 }} />
+          {[0, ...MILESTONES.map(([m]) => m)].map((m, i) => <span key={m} className={`gtick ${views >= m ? 'hit' : ''}`} style={{ left: `${12.5 + i * 25}%` }} />)}
+          {!locked && <motion.span className="gtrack-head" initial={{ left: 0 }} animate={{ left: `${12.5 + trackPct(views) * 0.75}%` }} transition={{ ...soft, delay: 0.15 }} />}
+        </div>
+      </section>
+
+      {/* 7-day window: plain blocks */}
+      <section className="dayblocks">
+        <div className="goal-head">
+          <b>{locked ? 'Final count' : `Day ${day} of 7`}</b>
+          <small>{locked ? 'Payout ready' : <>Locks in <b>{7 - day} day{7 - day === 1 ? '' : 's'}</b></>}</small>
+        </div>
+        <div className="dblocks">
+          {daily.map((v, i) => {
+            const done = i < day - 1 || locked, now = i === day - 1 && !locked;
+            return (
+              <div key={i} className={`dblock ${done ? 'done' : ''} ${now ? 'now' : ''}`}>
+                <i />
+                <small>{now ? 'Today' : ''}</small>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="code-block">
+        <Tap as="div" className="code-chip" scale={0.98} onClick={() => show('Copied')}>
+          <span>Follower code</span><b>FRI-PRIYA10</b><Copy size={15} />
+        </Tap>
+        <p className="hint"><ShieldCheck size={14} /> Keep it up 2 months</p>
+      </div>
+      <Toast msg={toast} />
+      <div className="cta-dock two">
+        {locked
+          ? <><Btn kind="ghost" onClick={() => ctx.go('mine', true)}>Later</Btn><Btn onClick={() => ctx.go('payout', false, true)}>Claim rewards</Btn></>
+          : <><Btn kind="ghost" onClick={() => ctx.go('mine', true)}>Done</Btn><Btn icon={Zap} onClick={step}>Next day</Btn></>}
+      </div>
+    </div>
+  );
+}
+
+export function Payout({ ctx }) {
+  const c = ctx.camp;
+  const [to, setTo] = useState('upi');
+  const [paid, setPaid] = useState(false);
+  const dest = [
+    { k: 'upi', icon: ArrowUpRight, t: 'UPI', d: 'you@upi · instant', a: '₹800' },
+    { k: 'wallet', icon: WalletIco, t: 'Solo wallet', d: 'Withdraw any time', a: '₹800' },
+    { k: 'credit', icon: Store, t: `${c.name} credit`, d: 'Spend at the counter, +20%', a: '₹960' },
+  ];
+  if (paid) return (
+    <div className="screen center">
+      <div className="burst"><DrawCheck /><Confetti /></div>
+      <Big sub={to === 'credit' ? `₹1,160 credit at ${c.name}` : `₹800 is on its way. ${REEL_BASE} credit at ${c.name} is in your wallet.`}>Paid</Big>
+      <motion.div className="coins-pop static" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...spring, damping: 12, delay: 0.5 }}>
+        <Glyph name="coin" size={20} color="var(--text)" /> +10 Solo Coins
+      </motion.div>
+      <div className="dock-inline">
+        <Btn onClick={() => ctx.go('home', true)}>Explore more offers</Btn>
+        <Btn kind="ghost" icon={UserPlus} onClick={() => ctx.toast('Invite link copied: you both get +20 coins')}>Invite a friend</Btn>
+      </div>
+    </div>
+  );
+  return (
+    <div className="screen payout-screen">
+      {/* summary band: its own tinted background, the choices sit on a sheet that overlaps it */}
+      <div className="payout-top">
+        <Header ctx={ctx} title="Payout" />
+        <div className="views-card payout-hero">
+          <span className="ph-glow" aria-hidden="true"><i /><i /><i /></span>
+          <small>Views bonus · 21,480 views by day 7</small>
+          <h1 className="huge">₹800</h1>
+        </div>
+        <div className="base-card">
+          <span><Check size={16} strokeWidth={3} /></span>
+          <div><b>{REEL_BASE} credit at {c.name}</b><small>Guaranteed for posting · added to your wallet</small></div>
+        </div>
+      </div>
+      <div className="payout-sheet">
+        <b className="h3">Where should the bonus go?</b>
+        <div className="stack" style={{ gap: 10 }}>
+          {dest.map((d) => {
+            const on = to === d.k, I = d.icon;
+            return (
+              <Tap as="div" key={d.k} className={`tier ${on ? 'on' : ''}`} onClick={() => setTo(d.k)} scale={0.97}>
+                <span className="ico-tile"><I size={20} /></span>
+                <div><b>{d.t}</b><span>{d.d}</span></div>
+                <small>{d.a}</small>
+                <span className={`radio ${on ? 'on' : ''}`}><motion.i initial={false} animate={{ scale: on ? 1 : 0, opacity: on ? 1 : 0 }} transition={{ type: 'spring', stiffness: 600, damping: 26 }} /></span>
+              </Tap>
+            );
+          })}
+        </div>
+      </div>
+      <div className="cta-dock"><Btn onClick={() => { haptic(20); setPaid(true); }}>Claim {dest.find((d) => d.k === to).a} bonus</Btn></div>
+    </div>
+  );
+}
+
+/* story came down before 24h: the 2-hourly re-check caught it */
+export function Strike({ ctx }) {
+  const c = ctx.camp;
+  return (
+    <div className="screen center">
+      <motion.div className="warn-ico red" initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ ...spring, damping: 12 }}><Ban size={56} strokeWidth={1.6} /></motion.div>
+      <Big sub={`Your ${c.name} story was taken down before 24 hours, so it’s disqualified.`}>Strike 1 of 3</Big>
+      <span className="strikes lg">{[0, 1, 2].map((i) => <i key={i} className={i < 1 ? 'on' : ''} />)}</span>
+      <p className="muted mt-s">At 3 strikes you can’t join campaigns for 3 months. The reward is cancelled.</p>
+      <div className="dock-inline two">
+        <Btn kind="ghost" onClick={() => ctx.toast('We’ll look again within a day')}>Appeal</Btn>
+        <Btn onClick={() => ctx.go('mine', true)}>Got it</Btn>
+      </div>
+    </div>
+  );
+}
+
 /* ================= Mine ================= */
 export function Mine({ ctx }) {
   const [tab, setTab] = useState('Active');
   const go = (i, p, s) => { ctx.setCamp(CAMPAIGNS[i]); ctx.setSc(p); ctx.go(s); };
   const rows = {
     Active: [
-      { c: 0, f: 'Story', s: 'In review', k: 'wait', a: () => go(0, { format: 'story' }, 'review') },
-      { c: 0, f: 'Reel', s: '3.2k views', k: 'live', a: () => go(0, { format: 'reel', approval: 'approved' }, 'result') },
+      { c: 0, f: 'Story', s: 'Under review', k: 'wait', a: () => go(0, { format: 'story' }, 'review') },
+      { c: 2, f: 'Reel draft', s: 'Changes asked', k: 'warn', a: () => go(2, { format: 'reel', approval: 'feedback' }, 'result') },
+      { c: 5, f: 'Reel draft', s: 'Go live', k: 'ok', a: () => go(5, { format: 'reel', approval: 'approved' }, 'result') },
+      { c: 0, f: 'Reel', s: '3.2k views', k: 'live', a: () => go(0, { format: 'reel' }, 'views') },
       { c: 3, f: 'Story', s: 'Fix needed', k: 'warn', a: () => go(3, { format: 'story', approval: 'rejected' }, 'result') },
     ],
     Done: [
       { c: 1, f: 'Story', s: 'Claimed', k: 'ok' },
+      { c: 7, f: 'Story', s: 'Strike', k: 'warn', a: () => go(7, { format: 'story' }, 'strike') },
       { c: 4, f: 'Story', s: 'Expired', k: 'off' },
     ],
   };
@@ -656,9 +1015,9 @@ export function Wallet({ ctx }) {
           </motion.div>
         ))}
       </div>
-      <Tap as="div" className="lrow" scale={0.98} onClick={() => ctx.go('result')}>
+      <Tap as="div" className="lrow" scale={0.98} onClick={() => { ctx.setCamp(CAMPAIGNS[0]); ctx.setSc({ format: 'reel' }); ctx.go('views'); }}>
         <span className="ico-tile"><Clock size={20} /></span>
-        <div className="lrow-txt"><b>Friday reel</b><span>Day 4 of 10</span></div>
+        <div className="lrow-txt"><b>Friday reel</b><span>Day 4 of 7 · views lock on day 7</span></div>
         <span className="muted">₹300+</span>
       </Tap>
       <Toast msg={toast} />

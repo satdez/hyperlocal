@@ -68,6 +68,9 @@ export default function App() {
 
   useEffect(() => {
     try { const t = localStorage.getItem('solo.theme'); if (t === 'light' || t === 'dark') setThemeState(t); } catch {}
+    // ?theme=dark|light overrides for this visit (shareable links, screenshots)
+    const qt = new URLSearchParams(window.location.search).get('theme');
+    if (qt === 'light' || qt === 'dark') setThemeState(qt);
     try { const v = localStorage.getItem('solo.icons'); if (v && ICON_STYLES.some(([id]) => id === v)) setIconsState(v); } catch {}
     const h = window.location.hash.slice(1);
     if (roleOf(h)) setStack([h]);
@@ -85,16 +88,15 @@ export default function App() {
   const onTab = tabIndex(role, cur) >= 0;
   const roleIdx = Object.keys(ROLES).indexOf(role);
 
-  const Opt = ({ k, l, a, b }) => {
-    const opts = a === undefined ? [true, false] : [a, b];
+  const Opt = ({ k, l, a, b, o }) => {
+    const opts = o || (a === undefined ? [true, false] : [a, b]);
     return (
       <div className="opt"><span>{l}</span>
         <div className="opt-seg">
-          {opts.map((o) => (
-            <button key={String(o)} className={sc[k] === o ? 'on' : ''} onClick={() => setSc({ [k]: o })}>
-              {o === true ? 'Yes' : o === false ? 'No' : o}
-            </button>
-          ))}
+          {opts.map((o) => {
+            const [v, lbl] = Array.isArray(o) ? o : [o, o === true ? 'Yes' : o === false ? 'No' : o];
+            return <button key={String(v)} className={sc[k] === v ? 'on' : ''} onClick={() => setSc({ [k]: v })}>{lbl}</button>;
+          })}
         </div>
       </div>
     );
@@ -166,8 +168,9 @@ export default function App() {
             <Opt k="eligible" l="Eligible" />
             <Opt k="full" l="Campaign full" />
             <Opt k="format" l="Format" a="story" b="reel" />
-            <Opt k="approval" l="Result" a="approved" b="rejected" />
+            <Opt k="approval" l="Result" o={[['approved', 'OK'], ['feedback', 'Notes'], ['rejected', 'Redo']]} />
             <Opt k="firstBrand" l="New brand" />
+            <Opt k="capHit" l="Budget cap hit" />
             <Opt k="tier" l="Plan" a="self-serve" b="managed" />
           </div>
           <button className="reset" onClick={() => { setScState(DEFAULT_SCENARIO); go('home', true); }}><RotateCcw size={14} /> Reset</button>

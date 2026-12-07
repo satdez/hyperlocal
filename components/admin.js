@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { motion, animate, useMotionValue, useTransform } from 'motion/react';
 import { IndianRupee, ChevronDown, Check, X, ArrowUpRight } from 'lucide-react';
-import { CAMPAIGNS, SUBMISSIONS, PEOPLE, photosOf } from '../lib/data';
+import { CAMPAIGNS, SUBMISSIONS, PEOPLE, FRAUD, photosOf } from '../lib/data';
 import { Tap, Btn, IconBtn, Img, Avatar, List, Item, Count, Ring, Glyph, TabSpace, spring, soft, useToast, Toast, haptic, Logo } from './ui';
 
 const byId = (id) => CAMPAIGNS.find((c) => c.id === id);
@@ -82,13 +82,23 @@ export function AEsc({ ctx }) {
       <div className="topbar"><h1 className="h1">Alerts</h1></div>
       <motion.div className="esc" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={soft}>
         <Logo c={byId('locobear')} size={56} />
-        <div className="lrow-txt"><b>Loco Bear</b><span>4 stories · 2h 30m</span></div>
+        <div className="lrow-txt"><b>Loco Bear</b><span>4 stories · no action in 2h 30m</span><small className="esc-why">Reminded on WhatsApp and email at 1h</small></div>
         <motion.i className="pulse red" />
       </motion.div>
       <div className="two-btn">
         <Btn kind="ghost" onClick={() => show('Nudge sent')}>Nudge</Btn>
         <Btn onClick={() => show('Desk took over')}>Take over</Btn>
       </div>
+      <b className="h3">Fraud flags</b>
+      <List className="stack" gap={8}>
+        {FRAUD.map((f) => (
+          <Item key={f.handle} className="lrow">
+            <Avatar name={f.name} size={40} /><div className="lrow-txt"><b>@{f.handle}</b><span>{f.why}</span></div>
+            <Tap className="status warn as-btn" scale={0.92} onClick={() => show(`Payout held for @${f.handle}`)}>Hold payout</Tap>
+          </Item>
+        ))}
+      </List>
+      <b className="h3">Strikes</b>
       <List className="stack" gap={8}>
         {[[PEOPLE[4], '@quickpost99', 2], [PEOPLE[5], '@foodie.blr', 1]].map(([a, h, n]) => (
           <Item key={h} className="lrow" onClick={() => ctx.toast(`${h}: ${n} strike${n > 1 ? 's' : ''}`)}>
