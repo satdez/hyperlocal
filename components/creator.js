@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate, useMotionValueEvent, animate } from 'motion/react';
 import {
   Bell, ChevronRight, ChevronLeft, X, MapPin, Check, ImagePlus, Copy, ArrowUpRight, Clock, LogOut, Zap, Eye,
@@ -9,7 +9,7 @@ import MapView from './MapView';
 import { CAMPAIGNS, CATS, ME, MILESTONES, REEL_BASE, photosOf } from '../lib/data';
 import {
   Tap, Btn, IconBtn, Header, Big, Img, Avatar, List, Item, Count, Segment, Pills, Ring, DrawCheck, Confetti,
-  Glyph, IgGlyph, CreatorTabs, haptic, spring, soft, useToast, Toast, Logo, PinIcon,
+  Glyph, IgGlyph, CreatorTabs, haptic, spring, soft, useToast, Toast, Logo, PinIcon, Theme,
 } from './ui';
 
 const byId = (id) => CAMPAIGNS.find((c) => c.id === id);
@@ -872,14 +872,50 @@ export function Views({ ctx }) {
   );
 }
 
+// Banknote guilloche, generated once. Two families of fine sine lines in opposite phase weave a
+// lattice; each line's amplitude swells along its length (the "breathing ribbon" of note engraving).
+// Plus a hypotrochoid rosette, the spirograph medallion printed on Indian notes.
+const GUILLOCHE = (() => {
+  const W = 400, lines = [], f = (n) => n.toFixed(1);
+  for (let fam = 0; fam < 2; fam++) {
+    for (let i = 0; i < 30; i++) {
+      const base = 6 + i * 12.5, ph = i * 0.42 + (fam ? Math.PI : 0);
+      let d = '';
+      for (let x = -4; x <= W + 4; x += 5) {
+        const amp = 7 + 5 * Math.sin(x * 0.011 + i * 0.19 + fam * 1.3);
+        const y = base + amp * Math.sin(x * 0.034 + ph);
+        d += `${d ? 'L' : 'M'}${f(x)} ${f(y)}`;
+      }
+      lines.push(d);
+    }
+  }
+  const R = 56, r = 15.4, dd = 44, cx = 352, cy = 64; // ratio R:r = 40:11 → 11 petals that close after 11 turns
+  let ros = '';
+  for (let t = 0; t <= Math.PI * 2 * 11 + 0.01; t += 0.05) {
+    const x = cx + (R - r) * Math.cos(t) + dd * Math.cos(((R - r) / r) * t);
+    const y = cy + (R - r) * Math.sin(t) - dd * Math.sin(((R - r) / r) * t);
+    ros += `${ros ? 'L' : 'M'}${f(x)} ${f(y)}`;
+  }
+  return { lines, ros };
+})();
+function Guilloche() {
+  return (
+    <svg className="guilloche" viewBox="0 0 400 380" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth=".55">{GUILLOCHE.lines.map((d, i) => <path key={i} d={d} />)}</g>
+      <path className="rosette" d={GUILLOCHE.ros} fill="none" stroke="currentColor" strokeWidth=".5" />
+    </svg>
+  );
+}
+
 export function Payout({ ctx }) {
   const c = ctx.camp;
   const [to, setTo] = useState('upi');
   const [paid, setPaid] = useState(false);
+  const dark = useContext(Theme) === 'dark';
   const dest = [
-    { k: 'upi', icon: ArrowUpRight, t: 'UPI', d: 'you@upi · instant', a: '₹800' },
-    { k: 'wallet', icon: WalletIco, t: 'Solo wallet', d: 'Withdraw any time', a: '₹800' },
-    { k: 'credit', icon: Store, t: `${c.name} credit`, d: 'Spend at the counter, +20%', a: '₹960' },
+    { k: 'upi', art: <span className="opt-art upi"><img src="/brands/upi-mark.svg" alt="UPI" draggable={false} /></span>, t: 'UPI', tag: 'Instant', d: 'priya@okaxis', a: '₹800' },
+    { k: 'wallet', art: <span className="opt-art"><img src={`/icons/3d/${dark ? 'dark/' : ''}wallet.png`} alt="" draggable={false} /></span>, t: 'Solo wallet', d: 'Withdraw any time', a: '₹800' },
+    { k: 'credit', art: <span className="opt-art brand"><Logo c={c} size={44} radius={12} /></span>, t: `${c.name} credit`, tag: '+20%', hot: true, d: 'Spend at the counter', a: '₹960', was: '₹800' },
   ];
   if (paid) return (
     <div className="screen center">
@@ -898,6 +934,7 @@ export function Payout({ ctx }) {
     <div className="screen payout-screen">
       {/* summary band: its own tinted background, the choices sit on a sheet that overlaps it */}
       <div className="payout-top">
+        <Guilloche />
         <Header ctx={ctx} title="Payout" />
         <div className="views-card payout-hero">
           <span className="ph-glow" aria-hidden="true"><i /><i /><i /></span>
@@ -913,12 +950,12 @@ export function Payout({ ctx }) {
         <b className="h3">Where should the bonus go?</b>
         <div className="stack" style={{ gap: 10 }}>
           {dest.map((d) => {
-            const on = to === d.k, I = d.icon;
+            const on = to === d.k;
             return (
-              <Tap as="div" key={d.k} className={`tier ${on ? 'on' : ''}`} onClick={() => setTo(d.k)} scale={0.97}>
-                <span className="ico-tile"><I size={20} /></span>
-                <div><b>{d.t}</b><span>{d.d}</span></div>
-                <small>{d.a}</small>
+              <Tap as="div" key={d.k} className={`tier pay-opt ${on ? 'on' : ''}`} onClick={() => setTo(d.k)} scale={0.97}>
+                {d.art}
+                <div><b>{d.t}{d.tag && <em className={`opt-tag ${d.hot ? 'hot' : ''}`}>{d.tag}</em>}</b><span>{d.d}</span></div>
+                <span className="opt-amt">{d.was && <s>{d.was}</s>}<b>{d.a}</b></span>
                 <span className={`radio ${on ? 'on' : ''}`}><motion.i initial={false} animate={{ scale: on ? 1 : 0, opacity: on ? 1 : 0 }} transition={{ type: 'spring', stiffness: 600, damping: 26 }} /></span>
               </Tap>
             );

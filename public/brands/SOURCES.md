@@ -48,4 +48,8 @@ The rewards, slots and stats shown for each outlet in the app are made up. None 
 - **Source:** https://www.wldd.in (`/static/images/ecosystem/lit.png`)
 - **Files:** `logo.png`
 
+**UPI** (payout option)
+- **Source:** https://commons.wikimedia.org/wiki/File:UPI-Logo-vector.svg (National Payments Corporation of India, public domain)
+- **Files:** `upi.svg` (Inkscape metadata stripped; artwork unchanged), `upi-mark.svg` (same file, viewBox cropped to the wordmark + arrow for small sizes)
+
 Creators appear as monogram avatars. No photos of people are used.

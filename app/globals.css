@@ -336,6 +336,13 @@ h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
   --text: #0b1205; --mute: rgba(11,18,5,.62); --hi: #0b1205; --on-hi: #fff; --s2: rgba(255,255,255,.4); --line: rgba(255,255,255,.55); --glow: #fff;
   background: radial-gradient(90% 55% at 50% 0%, rgba(255,255,255,.45), transparent 70%), linear-gradient(180deg, #b4ff73, #92f040); }
 .payout-top .header { background: transparent !important; }
+/* banknote guilloche printed into the band: dark-green ink on lime, faint lime on black.
+   Fades out toward the sheet so it never competes with the cards. */
+.payout-top { position: relative; isolation: isolate; color: var(--text); }
+.payout-top > :not(.guilloche) { position: relative; z-index: 1; }
+.guilloche { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; color: #1f5a00; opacity: .16;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 92%); mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 92%); }
+[data-theme="light"] .guilloche { color: var(--lime); opacity: .09; }
 /* solid fills, never backdrop-filter: Android GPUs often render the blurred backdrop as black (see RULE at top) */
 .payout-top .views-card, .payout-top .base-card { background: #d6fbb4; border-color: rgba(255,255,255,.7); }
 .payout-top .payout-hero { background: linear-gradient(180deg, #f3ffe8, #d0fba8 55%, #c4f797); box-shadow: 0 14px 30px -18px rgba(40,90,10,.55); }
@@ -522,6 +529,21 @@ h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
 .tier { position: relative; display: flex; align-items: center; gap: 12px; padding: 20px 18px; border-radius: var(--r); background: var(--s1); border: 1px solid var(--line); cursor: pointer;
   transition: border-color .25s, background-color .25s, box-shadow .25s; }
 .tier.on { border-color: rgba(255,255,255,.85); background: #171717; box-shadow: 0 0 0 1px rgba(255,255,255,.85); }
+/* payout destinations: real marks (UPI, 3D wallet, outlet logo), tags, strike-through uplift */
+.pay-opt { padding: 16px 16px 16px 14px; gap: 14px; }
+.opt-art { width: 44px; height: 44px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--s2); overflow: hidden; }
+.opt-art img { width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
+.opt-art.upi { background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+.opt-art.upi img { width: 34px; height: auto; filter: none; }
+.opt-art.brand { background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.pay-opt b { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; }
+.opt-tag { font-style: normal; height: 20px; padding: 0 7px; border-radius: 6px; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; letter-spacing: .01em;
+  color: var(--text); background: var(--s3); }
+.opt-tag.hot { background: var(--lime); color: #000; }
+.opt-amt { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; color: var(--text) !important; }
+.opt-amt b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.opt-amt s { font-size: 11.5px; color: var(--mute); }
+[data-theme="light"] .opt-art.upi { box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
 .tier > * { position: relative; z-index: 1; }
 .tier > div { flex: 1; display: flex; flex-direction: column; }
 .tier b { font-size: 18px; } .tier span { color: var(--mute); font-size: 14px; } .tier small { color: var(--mute); font-size: 12px; }
