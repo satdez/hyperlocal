@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence, animate, useMotionValue, useTransform } from 'motion/react';
+import { motion, AnimatePresence, animate, useMotionValue, useTransform, useReducedMotion } from 'motion/react';
 import { ChevronLeft, Sparkles, Check } from 'lucide-react';
 import { GLYPHS, SoloGlyph } from './glyphs';
 import ICON_SETS from '../lib/icon-sets.json';
@@ -256,21 +256,78 @@ export const DrawCheck = ({ size = 96, delay = 0.1 }) => (
   </motion.svg>
 );
 
-/* ---------- confetti burst ---------- */
-export function Confetti({ n = 28 }) {
-  const parts = useRef([...Array(n)].map((_, i) => ({
-    a: (i / n) * Math.PI * 2 + Math.random() * 0.4, d: 90 + Math.random() * 90, r: Math.random() * 360,
-    c: ['#ffffff', '#cfcfcf', '#8a8a8a', '#ededed'][i % 4], w: 5 + Math.random() * 5,
-  }))).current;
+/* ---------- confetti burst ----------
+   Fires from behind the hero (check, coupon) once it has landed: a fan-shaped shot upward, then every piece
+   tumbles down like paper: gravity, a side-to-side sway and a 3D flip. Mixed shapes (strips, squares, dots,
+   curls) in two depths: small far pieces pass behind the hero, bigger near ones in front.
+   Colours are the green shades --cf1..5, set per theme on .confetti (globals.css).
+   Pieces are made after mount: random values during render differ between server and client (hydration). */
+const CF_SHAPES = ['strip', 'square', 'strip', 'dot', 'curl', 'strip'];
+const CF_SIZE = { strip: [4.5, 12], square: [8, 8], dot: [7, 7], curl: [16, 8] };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pm = () => (Math.random() < 0.5 ? -1 : 1);
+const CF_TIMES = [0, 0.2, 0.48, 0.74, 1];
+// shot out fast and slows to the apex, falls faster, then drifts at paper's terminal speed
+const CF_EASE = [[0.12, 0.8, 0.3, 1], [0.45, 0, 0.8, 0.6], 'linear', 'linear'];
+
+function makeConfetti(n) {
+  return [...Array(n)].map((_, i) => {
+    const far = i % 3 === 0;
+    const shape = CF_SHAPES[i % CF_SHAPES.length];
+    const s = rnd(1, 1.45) * (far ? 0.66 : 1);
+    const a = ((-90 + rnd(-66, 66)) * Math.PI) / 180; // fan around straight up
+    const v = rnd(120, 220) * (far ? 0.75 : 1);
+    const x1 = Math.cos(a) * v * 0.9, y1 = Math.sin(a) * v; // apex
+    const drift = Math.sign(x1 || 1) * rnd(10, 50), sway = rnd(12, 28) * pm(), fall = rnd(300, 420);
+    const r0 = rnd(0, 360), spin = rnd(240, 620) * pm();
+    const [w, h] = CF_SIZE[shape];
+    return {
+      far, shape, c: `var(--cf${(i % 5) + 1})`, w: w * s, h: h * s,
+      dur: rnd(2.4, 3.2), delay: 0.3 + rnd(0, 0.1),
+      x: [0, x1, x1 + drift * 0.35 + sway, x1 + drift * 0.7 - sway, x1 + drift],
+      y: [0, y1, y1 + fall * 0.3, y1 + fall * 0.66, y1 + fall],
+      rotate: [r0, r0 + spin * 0.3, r0 + spin * 0.55, r0 + spin * 0.8, r0 + spin],
+      rotateX: [0, rnd(120, 240), rnd(360, 540), rnd(600, 800), rnd(860, 1080)].map((d) => d * (shape === 'dot' ? 0 : 1)),
+      rotateY: [0, rnd(40, 90), rnd(120, 200), rnd(220, 300), rnd(320, 420)].map((d) => d * pm()),
+    };
+  });
+}
+
+function ConfettiPiece({ p }) {
+  const base = { x: p.x[0], y: p.y[0], rotate: p.rotate[0], opacity: 0, scale: 0.3 };
+  const go = {
+    x: p.x, y: p.y, rotate: p.rotate, rotateX: p.rotateX, rotateY: p.rotateY,
+    opacity: [0, 1, 1, 1, 0], scale: [0.3, 1, 1, 1, 0.9],
+  };
+  const path = { duration: p.dur, delay: p.delay, times: CF_TIMES, ease: CF_EASE };
+  const transition = {
+    default: path,
+    rotateX: { duration: p.dur, delay: p.delay, times: CF_TIMES, ease: 'linear' },
+    rotateY: { duration: p.dur, delay: p.delay, times: CF_TIMES, ease: 'linear' },
+    opacity: { duration: p.dur, delay: p.delay, times: [0, 0.04, 0.5, 0.8, 1], ease: 'linear' },
+    scale: { duration: p.dur, delay: p.delay, times: [0, 0.1, 0.5, 0.9, 1], ease: 'easeOut' },
+  };
+  const style = { width: p.w, height: p.h, marginLeft: -p.w / 2, marginTop: -p.h / 2 };
+  if (p.shape === 'curl') return (
+    <motion.svg viewBox="0 0 16 8" style={{ ...style, color: p.c }} initial={base} animate={go} transition={transition}>
+      <path d="M1.5 5.5 C3.5 0.5 5.5 0.5 6.5 4 S9.5 7.5 10.5 4 S13.5 0.5 14.5 3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    </motion.svg>
+  );
+  return <motion.i className={p.shape} style={{ ...style, background: p.c }} initial={base} animate={go} transition={transition} />;
+}
+
+export function Confetti({ n = 46, ring = true }) {
+  const [parts, setParts] = useState(null);
+  useEffect(() => setParts(makeConfetti(n)), [n]);
+  const reduce = useReducedMotion();
+  if (!parts || reduce) return null;
   return (
-    <div className="confetti">
-      {parts.map((p, i) => (
-        <motion.i key={i} style={{ background: p.c, width: p.w, height: p.w * 0.45 }}
-          initial={{ x: 0, y: 0, opacity: 1, rotate: 0 }}
-          animate={{ x: Math.cos(p.a) * p.d, y: Math.sin(p.a) * p.d + 120, opacity: 0, rotate: p.r + 360 }}
-          transition={{ duration: 1.4, ease: [0.2, 0.7, 0.3, 1], delay: 0.3 }} />
-      ))}
-    </div>
+    <>
+      <div className="confetti far">{parts.filter((p) => p.far).map((p, i) => <ConfettiPiece key={i} p={p} />)}</div>
+      {ring && <motion.span className="confetti-ring" initial={{ scale: 0.55, opacity: 0.7 }} animate={{ scale: 1.9, opacity: 0 }}
+        transition={{ duration: 0.8, delay: 0.28, ease: [0.15, 0.7, 0.3, 1] }} />}
+      <div className="confetti near">{parts.filter((p) => !p.far).map((p, i) => <ConfettiPiece key={i} p={p} />)}</div>
+    </>
   );
 }
 

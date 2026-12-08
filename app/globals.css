@@ -289,10 +289,21 @@ h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
 .meter { width: 100%; height: 8px; border-radius: 99px; background: var(--s3); overflow: hidden; }
 .meter.sm { height: 5px; margin-top: 6px; }
 .meter i { display: block; height: 100%; border-radius: 99px; background: var(--hi); }
-.burst { position: relative; display: grid; place-items: center; margin-bottom: 16px; }
+.burst { position: relative; display: grid; place-items: center; margin-bottom: 16px; isolation: isolate; }
+.burst > svg { position: relative; z-index: 1; } /* the check sits between the far and near confetti */
 .burst.top { position: absolute; top: 160px; left: 50%; z-index: 30; pointer-events: none; }
-.confetti { position: absolute; left: 50%; top: 50%; pointer-events: none; }
-.confetti i { position: absolute; border-radius: 2px; }
+.confetti { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; perspective: 600px;
+  /* green confetti: neon to deep on dark; on paper drop the palest tints, they vanish (light > 1.5:1 vs bg) */
+  --cf1: #96FF43; --cf2: #c8ff8f; --cf3: #5cd61c; --cf4: #3a8a12; --cf5: #e4ffcc; }
+[data-theme="light"] .confetti { --cf1: #8ada49; --cf2: #5cd61c; --cf3: #3a8a12; --cf4: #2f5e12; --cf5: #a9e86f; }
+.confetti.far { z-index: 0; } .confetti.near { z-index: 2; }
+.confetti > * { position: absolute; left: 0; top: 0; display: block; border-radius: 1.5px; backface-visibility: visible; will-change: transform, opacity; }
+.confetti > .dot { border-radius: 50%; }
+.confetti > svg { overflow: visible; }
+/* a soft green shockwave as the check lands */
+.confetti-ring { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; z-index: 0; pointer-events: none;
+  border: 2px solid var(--cf3); box-shadow: 0 0 24px -4px color-mix(in srgb, var(--cf1) 70%, transparent); --cf1: #96FF43; --cf3: #5cd61c; }
+[data-theme="light"] .confetti-ring { --cf1: #8ada49; --cf3: #3a8a12; }
 
 /* tasks */
 .chip { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-radius: 999px; background: var(--s2); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -669,6 +680,7 @@ h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
 [data-theme="light"] {
   --bg: #f4f4f1; --s1: #ffffff; --s2: #ecebe7; --s3: #dedcd6; --line: rgba(0,0,0,.08); --line2: rgba(0,0,0,.14);
   --text: #121212; --mute: #74726d; --hi: #121212; --on-hi: #fff; --hole: #fff; --red: #e5484d; --amber: #b7791f;
+  --lime-ink: #3a8a12; /* lime as a state graphic on paper: 4:1 vs bg, 3.2:1 vs the grey track (lime fills fail at ~1.6:1) */
   color-scheme: light;
 }
 [data-theme="light"] .device-screen { background: var(--bg); color: var(--text); }
@@ -909,8 +921,9 @@ h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
 [data-theme="light"] .glow { background: radial-gradient(circle, rgba(138,218,73,.28), transparent 65%); }
 [data-theme="light"] :is(.dockwrap, .cta-dock:not(.result > .cta-dock), .screen.result, .camp-card, .hero-card, .swipe-meta, .scan) { --lime: #96FF43; }
 [data-theme="light"] .cta-dock:not(.result > .cta-dock) .btn.primary { box-shadow: 0 8px 30px -10px rgba(150,255,67,.55); }
-/* disabled buttons are flat: no lime shadow on a grey pill */
-.btn:disabled, [data-theme="light"] .btn.primary:disabled, [data-theme="light"] .cta-dock .btn.primary:disabled { box-shadow: none; }
+/* disabled buttons are flat: no lime shadow on a grey pill, in any theme or dock. !important on purpose: the dock's
+   neon-glow selector carries :not(.result > .cta-dock) and out-specifies any plain :disabled rule */
+.btn:disabled { box-shadow: none !important; }
 
 /* ---------- Approve: watch, redo, undo ---------- */
 .stamp.no { color: var(--amber); }
@@ -1096,7 +1109,8 @@ h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
 .rs-foot b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .rs-foot small { color: var(--mute); font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
 .rs-check { width: 20px; height: 20px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--lime); color: #000; }
-[data-theme="light"] .rs-delta svg { color: var(--lime-d); }
+[data-theme="light"] .rs-delta svg { color: var(--lime-ink); }
+[data-theme="light"] .rs-check { box-shadow: inset 0 0 0 1px var(--lime-ink); }
 [data-theme="light"] .rs-delta { background: color-mix(in srgb, var(--lime-d) 14%, transparent); }
 [data-theme="light"] .reel-hero { box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px -18px rgba(0,0,0,.18); }
 .earn { align-self: flex-start; display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 600; background: var(--s2); color: var(--mute); }
@@ -1151,8 +1165,11 @@ h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
 .dblock.now i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent) no-repeat; background-size: 60% 100%; animation: gsweep 2.4s cubic-bezier(.5,0,.3,1) infinite; }
 .dblock small { font-size: 11px; color: var(--mute); height: 13px; display: grid; place-items: center; }
 .dblock.now small { color: var(--text); font-weight: 600; }
-[data-theme="light"] .gtrack-fill { background: linear-gradient(90deg, color-mix(in srgb, var(--lime-d) 18%, transparent), color-mix(in srgb, var(--lime-d) 70%, transparent) 55%, var(--lime-d) 92%, var(--lime)); }
-[data-theme="light"] .gtick { background: #fff; } [data-theme="light"] .gtick.hit { background: var(--lime-d); border-color: var(--lime-d); }
+[data-theme="light"] .gtrack-fill { background: linear-gradient(90deg, color-mix(in srgb, var(--lime-d) 45%, transparent), var(--lime-d) 50%, var(--lime-ink) 100%); }
+[data-theme="light"] .gtrack-head { background: radial-gradient(circle, #fff 0 35%, var(--lime-ink) 70%); }
+[data-theme="light"] .gbadge { box-shadow: 0 0 0 2.5px var(--bg), inset 0 0 0 1px var(--lime-ink); }
+[data-theme="light"] .dblock.now i { box-shadow: inset 0 0 0 1px var(--lime-ink), 0 6px 16px -6px color-mix(in srgb, var(--lime) 80%, transparent); }
+[data-theme="light"] .gtick { background: #fff; } [data-theme="light"] .gtick.hit { background: var(--lime-ink); border-color: var(--lime-ink); }
 [data-theme="light"] .dblock.done i { background: color-mix(in srgb, var(--lime-d) 40%, var(--s2)); }
 
 .code-chip { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 16px; border: 1.5px dashed var(--line2); cursor: pointer; }

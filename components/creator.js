@@ -672,7 +672,7 @@ export function Result({ ctx }) {
       </motion.div>
 
       <div className="result-stage">
-        <div className="burst"><Confetti n={36} /></div>
+        <div className="burst"><Confetti n={48} ring={false} /></div>
         <Coupon title={c.story} code="SOLO-7Q2K" onCopy={() => show('Copied')} />
         <motion.div className="coins-pop" initial={{ scale: 0, y: 20 }} animate={{ scale: 1, y: 0 }} transition={{ ...spring, damping: 12, delay: 0.9 }}>
           <Glyph name="coin" size={20} color="var(--text)" /> +10
