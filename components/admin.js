@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { motion, animate, useMotionValue, useTransform } from 'motion/react';
 import { IndianRupee, ChevronDown, Check, X, ArrowUpRight } from 'lucide-react';
 import { CAMPAIGNS, SUBMISSIONS, PEOPLE, FRAUD, photosOf } from '../lib/data';
-import { Tap, Btn, IconBtn, Img, Avatar, List, Item, Count, Ring, Glyph, TabSpace, spring, soft, useToast, Toast, haptic, Logo } from './ui';
+import { Tap, Btn, IconBtn, Img, Avatar, List, Item, Count, Ring, Glyph, TabSpace, spring, soft, useToast, Toast, haptic, Logo, useVivid, VStage, VSheet } from './ui';
 
 const byId = (id) => CAMPAIGNS.find((c) => c.id === id);
 
@@ -14,7 +14,7 @@ export function AHome({ ctx }) {
     <div className="screen">
       <div className="topbar">
         <Tap className="area sm" scale={0.97} onClick={() => ctx.toast('Pilot runs in Indiranagar only')}><h1 className="h1">Indiranagar</h1><ChevronDown size={20} /></Tap>
-        <img src="/solo-lime.svg" alt="Solo" className="logo" />
+        <img src="/logo/hl-mark.png" alt="Hyper Local" className="logo hl-mark" />
       </div>
       <div className="grid2">
         {[['Outlets', 4], ['Creators', 470], ['Scan → post', 22, '%'], ['In queue', 17]].map(([l, v, s], i) => (
@@ -152,15 +152,28 @@ function HoldButton({ children, onDone }) {
 
 export function APay({ ctx }) {
   const [toast, show] = useToast();
+  const vivid = useVivid();
   return (
     <div className="screen">
+      {vivid ? (<>
+        <VStage guilloche>
+          <div className="topbar"><h1 className="h1">Pay</h1></div>
+          <div className="hl-stage-body">
+            <div className="hl-stage-label">Reel payouts due</div>
+            <div className="v-display hl-stage-big metal-text"><Count to={8400} prefix="₹" /></div>
+            <div className="hl-stage-sub">3 creators · <b>locked on day 7</b></div>
+            <div className="hl-hold"><HoldButton onDone={() => show('₹8,400 sent via UPI')}>Hold to release</HoldButton></div>
+          </div>
+        </VStage>
+        <VSheet title="This month" />
+      </>) : <>
       <div className="topbar"><h1 className="h1">Pay</h1></div>
       <motion.div className="balance" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={soft}>
         <div className="glow" />
         <small>Reel payouts due</small>
         <h1 className="huge"><Count to={8400} prefix="₹" /></h1>
         <HoldButton onDone={() => show('₹8,400 sent via UPI')}>Hold to release</HoldButton>
-      </motion.div>
+      </motion.div></>}
       <div className="facts">
         <div><b><Count to={96} /></b><small>Credits</small></div>
         <div><b className="lime"><Count to={1240} /></b><small>Coins</small></div>

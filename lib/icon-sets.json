@@ -65,5 +65,60 @@
       "success",
       "fire"
     ]
+  },
+  "studio": {
+    "label": "3D objects",
+    "icons": [
+      "cafe",
+      "salon",
+      "gamezone",
+      "spark",
+      "qr",
+      "gift",
+      "coin",
+      "wallet",
+      "story",
+      "reel",
+      "verified",
+      "trophy",
+      "megaphone",
+      "hourglass",
+      "success",
+      "fire",
+      "restaurant",
+      "gym",
+      "bakery",
+      "scan",
+      "pass",
+      "pin",
+      "bell",
+      "payout"
+    ]
+  },
+  "neon": {
+    "label": "Neon glass",
+    "icons": [
+      "spark",
+      "cafe",
+      "salon",
+      "gamezone",
+      "restaurant",
+      "gym",
+      "bakery",
+      "qr",
+      "gift",
+      "trophy",
+      "hourglass",
+      "fire",
+      "story",
+      "reel",
+      "camera",
+      "nearby",
+      "coin",
+      "wallet",
+      "megaphone",
+      "verified",
+      "success"
+    ]
   }
 }

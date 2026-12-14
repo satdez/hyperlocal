@@ -84,17 +84,18 @@ export function TabIcon({ name, active, size = 24 }) {
 }
 
 // centre Scan action: four rounded corners + a scan line that idles up and down
-export function ScanIcon({ size = 26 }) {
+// still: no idle loop (Vivid). The corners carry a class so a press can close them in (vivid-theme.css).
+export function ScanIcon({ size = 26, still }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden style={{ overflow: 'visible' }}>
       {/* corners breathe in time with the bar */}
-      <motion.path d="M3.8 8.6V7a3.2 3.2 0 0 1 3.2-3.2h1.6M15.4 3.8H17A3.2 3.2 0 0 1 20.2 7v1.6M20.2 15.4V17a3.2 3.2 0 0 1-3.2 3.2h-1.6M8.6 20.2H7A3.2 3.2 0 0 1 3.8 17v-1.6"
+      <motion.path className="scan-corners" d="M3.8 8.6V7a3.2 3.2 0 0 1 3.2-3.2h1.6M15.4 3.8H17A3.2 3.2 0 0 1 20.2 7v1.6M20.2 15.4V17a3.2 3.2 0 0 1-3.2 3.2h-1.6M8.6 20.2H7A3.2 3.2 0 0 1 3.8 17v-1.6"
         fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"
         style={{ transformBox: 'view-box', transformOrigin: '12px 12px' }}
-        animate={{ scale: [1, 0.92, 1, 0.92, 1] }} transition={{ repeat: Infinity, duration: 2.6, ease: 'easeInOut' }} />
+        animate={still ? { scale: 1 } : { scale: [1, 0.92, 1, 0.92, 1] }} transition={still ? { duration: 0.2 } : { repeat: Infinity, duration: 2.6, ease: 'easeInOut' }} />
       {/* the scan bar, always visible, gliding up and down */}
       <motion.path d="M7.6 12h8.8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"
-        animate={{ y: [-3.4, 3.4, -3.4] }} transition={{ repeat: Infinity, duration: 2.6, ease: 'easeInOut' }} />
+        animate={still ? { y: 0 } : { y: [-3.4, 3.4, -3.4] }} transition={still ? { duration: 0.2 } : { repeat: Infinity, duration: 2.6, ease: 'easeInOut' }} />
     </svg>
   );
 }

@@ -56,6 +56,7 @@ img { display: block; }
 
 .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .logo { height: 22px; width: auto; } .logo.lg { height: 34px; }
+.logo.hl-mark { height: 30px; } .logo.wordmark { height: 92px; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
 .h1, .big h1, .title, .area h1 { font-size: 34px; font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; }
 .h3 { font-size: 17px; font-weight: 600; }
 .huge { font-size: 56px; font-weight: 600; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -164,19 +165,27 @@ h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
 .collage img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; border: 2px solid var(--s1); margin-left: -10px; }
 .collage img:first-child { margin-left: 0; }
 
-/* end-of-feed sticker footer: last thing on the page, so the stickers sit flush on the page's bottom edge */
-.sticker-foot { --mark: var(--lime); position: relative; margin: auto -20px 0; padding-top: 36px; overflow: hidden; }
-.screen:has(> .sticker-foot) > .tabspace { display: none; }
-.sticker-mark { height: 104px; margin: 0 auto; width: 244px;
-  background: linear-gradient(to bottom, var(--mark) 12%, transparent 100%);
-  -webkit-mask: url(/solo-lime.svg) center / contain no-repeat; mask: url(/solo-lime.svg) center / contain no-repeat; }
-.sticker-pile { position: relative; height: 176px; margin-top: -34px; }
-.sticker { position: absolute; touch-action: none; cursor: grab; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
-.sticker:active { cursor: grabbing; }
-.sticker img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; animation: sticker-bob 4.8s ease-in-out infinite both; }
-@keyframes sticker-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(2deg); } }
-.sticker-tag { text-align: center; color: var(--mute); font-size: 12px; font-weight: 600; margin: 10px 0 0; }
-@media (prefers-reduced-motion: reduce) { .sticker img { animation: none; } }
+/* end-of-feed poster footer: last thing on the page. The rings (far wider than the screen) are centred on the wordmark
+   and run off the left, right and bottom edges; the footer clips them there and fades them out toward the top. */
+.poster-foot { position: relative; height: 620px; margin: 24px -20px 0; margin-top: auto; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .04) 40px, rgb(0 0 0 / .18) 90px, rgb(0 0 0 / .45) 140px, rgb(0 0 0 / .78) 190px, #000 240px); mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .04) 40px, rgb(0 0 0 / .18) 90px, rgb(0 0 0 / .45) 140px, rgb(0 0 0 / .78) 190px, #000 240px); }
+.screen:has(> .poster-foot) > .tabspace { display: none; }
+.poster-stage { position: absolute; left: 50%; top: 350px; width: 900px; height: 900px; margin: -450px 0 0 -450px; pointer-events: none; }
+.poster-ring { position: absolute; inset: 0; }
+.poster-ring.inner { inset: 60px; }
+.poster-ring img { display: block; width: 100%; height: 100%; user-select: none; }
+/* slow drift, opposite directions (~1 turn / 90s and 70s) */
+.poster-ring.outer img { animation: poster-spin 90s linear infinite; }
+.poster-ring.inner img { animation: poster-spin 70s linear infinite reverse; }
+@keyframes poster-spin { to { transform: rotate(360deg); } }
+/* wordmark + tagline in the rings' clear middle (the inner ring leaves ~290px clear) */
+.poster-center { position: absolute; left: 50%; top: 350px; transform: translate(-50%, -50%); width: 240px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.poster-word { display: block; width: 176px; aspect-ratio: 1341 / 1096; user-select: none; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
+.poster-word svg { display: block; width: 100%; height: auto; overflow: visible; }
+.poster-by { margin: 0; display: inline-flex; align-items: baseline; gap: 5px; line-height: 1; color: var(--mute); font-size: 13px; font-weight: 500; letter-spacing: -0.01em; }
+.poster-by img { display: block; height: 15px; width: auto; user-select: none; } /* bottom edge = the wordmark's baseline */
+.poster-tag { margin: 0; text-align: center; color: var(--mute); font-size: 12px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .poster-ring img { animation: none; } }
 
 /* tab bar */
 .tabbar { position: sticky; bottom: 0; margin: auto -20px 0; z-index: 40; display: flex; align-items: center; justify-content: space-around;
@@ -597,7 +606,7 @@ h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
 .panel { width: 290px; height: min(760px, calc(100dvh - 40px)); overflow-y: auto; padding: 18px; border-radius: 26px; background: rgba(16,16,16,.75); backdrop-filter: blur(24px);
   border: 1px solid var(--line); display: flex; flex-direction: column; gap: 16px; scrollbar-width: none; flex: none; }
 .panel-head { display: flex; align-items: center; gap: 10px; color: var(--mute); font-weight: 600; font-size: 13px; }
-.panel-head img { height: 18px; }
+.panel-head img { height: 24px; }
 .ptabs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 999px; background: #0a0a0a; }
 .ptabs button { position: relative; z-index: 1; transition: color .2s; height: 34px; border-radius: 999px; font-weight: 600; font-size: 13px; color: var(--mute); }
 .ptabs button.on { color: #000; }
@@ -685,8 +694,6 @@ h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
 }
 [data-theme="light"] .device-screen { background: var(--bg); color: var(--text); }
 [data-theme="light"] .home-ind { background: rgba(0,0,0,.85); }
-[data-theme="light"] .sticker-foot { --mark: #121212; }
-[data-theme="light"] .sticker { filter: drop-shadow(0 5px 8px rgba(0,0,0,.14)); }
 [data-theme="light"] .statusbar img { filter: invert(1); }
 [data-theme="light"] .topfade { background: linear-gradient(to bottom, rgba(244,244,241,.95) 0%, rgba(244,244,241,.75) 45%, rgba(244,244,241,0) 100%); }
 /* photo-topped screens keep a dark top */
@@ -1186,3 +1193,64 @@ h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
 .base-card > span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--hi); color: var(--on-hi); flex: none; }
 .base-card > div { display: flex; flex-direction: column; gap: 2px; }
 .base-card small { color: var(--mute); font-size: 13px; }
+
+/* ================= ?bare=1: just the phone screen =================
+   For iframes (e.g. 402×874): no desktop backdrop, bezel or Flows panel; the screen fills the viewport edge to edge.
+   A narrow viewport would otherwise switch to the real-phone layout (no status bar, safe-area paddings), so the
+   device-layout values are restored here: it should look like the screen inside the bezel. */
+.wrap.bare { padding: 0; display: block; min-height: 0; background: var(--bg); }
+.bare .device { width: 100vw; height: 100dvh; transform: none; margin: 0; }
+.bare .device-screen { inset: 0; width: 100%; height: 100%; border-radius: 0; }
+@media (max-width: 760px) {
+  .bare .statusbar { display: flex; }
+  .bare .home-ind { display: block; }
+  .bare .screen { padding-top: 58px !important; }
+  .bare .screen.flush { padding-top: 0 !important; }
+  .bare .float-tl { top: 56px; }
+  .bare .device-screen { --dock-h: 90px; }
+  .bare .tabbar.dock { padding-bottom: 20px; }
+  .bare .cta-dock { padding-bottom: 34px; }
+  .bare [data-theme="light"] .cta-dock:not(.result > .cta-dock) { padding-top: 36px; padding-bottom: 34px; }
+  .bare .dock-space { height: 116px; }
+  .bare [data-theme="light"] .dock-space { height: 148px; }
+  .bare .hero { height: 400px; }
+  .bare .topfade { height: 64px; }
+  .bare .payout-top { margin-top: -58px; padding-top: 58px; }
+  .bare .glassbar { height: 104px; align-items: flex-end; padding: 0 0 18px; }
+}
+
+/* ================= ?browser=1 (with bare=1): a mobile web page =================
+   The host frames the page in a phone browser and draws the system status bar and the address bar itself, outside
+   the iframe. So: no fake iOS status bar or home indicator (page.js doesn't render them), nothing padded to clear a
+   notch, and the docks sit on the bottom edge of the (shorter) viewport with plain web spacing. Both looks. */
+.bare.browser .statusbar, .bare.browser .home-ind { display: none !important; }
+.bare.browser .screen { padding-top: 12px !important; }
+.bare.browser .screen.flush { padding-top: 0 !important; }
+.bare.browser .payout-top { margin-top: -12px; padding-top: 12px; }
+.bare.browser .brand-hero { margin-top: -12px; }
+.bare.browser .float-tl { top: 12px; }
+.bare.browser .flush > .map .leaflet-top { top: 12px !important; }
+.bare.browser .result-brand { top: 18px; }
+.bare.browser .topfade { height: 12px; }
+.bare.browser .toast { top: 12px; }
+.bare.browser .glassbar { height: 68px; align-items: center; padding: 0; }
+.bare.browser .device-screen { --dock-h: 72px; }
+.bare.browser .tabbar.dock { padding-bottom: 8px; }
+.bare.browser .cta-dock { padding-bottom: 16px; }
+.bare.browser [data-theme="light"] .cta-dock:not(.result > .cta-dock) { padding-bottom: 16px; }
+.bare.browser .dock-space { height: 96px; }
+.bare.browser [data-theme="light"] .dock-space { height: 116px; }
+.bare.browser .device[data-look="vivid"] .dockwrap { padding-bottom: 12px; }
+.bare.browser .device[data-look="vivid"] .page.tabbed .tabspace { height: 100px; }
+.bare.browser .device[data-look="vivid"][data-theme="light"] .dock-space { height: 108px; }
+
+/* No visible scrollbars anywhere: these are phone screens, scrolling stays (touch, wheel, trackpad). */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* phones: the Flows controls open from the shake / three-finger sheet (components/app-switcher.js), so the floating
+   button only shows while the panel is open, as its close (X) */
+@media (max-width: 760px) and (pointer: coarse) {
+  .flowbtn:not(.on) { display: none !important; }
+  .flowbtn.on { top: calc(env(safe-area-inset-top) + 12px); bottom: auto; opacity: 1; }
+}

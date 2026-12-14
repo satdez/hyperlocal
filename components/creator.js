@@ -2,14 +2,18 @@
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate, useMotionValueEvent, animate } from 'motion/react';
 import {
-  Bell, ChevronRight, ChevronLeft, X, MapPin, Check, ImagePlus, Copy, ArrowUpRight, Clock, LogOut, Zap, Eye,
+  Bell, ChevronDown, ChevronRight, ChevronLeft, X, MapPin, Check, ImagePlus, Copy, ArrowUpRight, Clock, LogOut, Zap, Eye,
   ShieldCheck, RotateCcw, FileText, Ban, Video, CirclePlay, Wallet as WalletIco, Store, UserPlus, Send, Lock, TriangleAlert,
 } from 'lucide-react';
 import MapView from './MapView';
+import { HlWordmark } from './hl-wordmark';
+import { UpiMark } from '../app/vivid/react/upi-mark';
+import { PayoutLadder } from '../app/vivid/react/payout-ladder';
+import { AnimatedHourglass } from '../app/vivid/react/hourglass';
 import { CAMPAIGNS, CATS, ME, MILESTONES, REEL_BASE, photosOf } from '../lib/data';
 import {
   Tap, Btn, IconBtn, Header, Big, Img, Avatar, List, Item, Count, Segment, Pills, Ring, DrawCheck, Confetti,
-  Glyph, IgGlyph, CreatorTabs, haptic, spring, soft, useToast, Toast, Logo, PinIcon, Theme,
+  Glyph, IgGlyph, CreatorTabs, VTabs, VStage, VSheet, haptic, spring, soft, useToast, Toast, Logo, PinIcon, Theme, useVivid, VE, vspring, Fill,
 } from './ui';
 
 const byId = (id) => CAMPAIGNS.find((c) => c.id === id);
@@ -29,33 +33,47 @@ const Verified = ({ c, size = 16 }) => (c.verified ? <span className="vbadge"><G
 
 /* ================= Explore ================= */
 export function Home({ ctx }) {
+  const vivid = useVivid();
   const [cat, setCat] = useState('All');
   const list = CAMPAIGNS.filter((c) => cat === 'All' || c.type === cat);
   const open = (c) => { ctx.setCamp(c); ctx.go('campaign'); };
   return (
     <div className="screen">
       <div className="topbar">
-        <img src="/solo-lime.svg" alt="Solo" className="logo" />
+        <img src="/logo/hl-mark.png" alt="Hyper Local" className="logo hl-mark" />
+        {/* Vivid: the area rides in the header, quietly, instead of a big title row */}
+        {vivid && (
+          <Tap className="area-mini" scale={0.96} onClick={() => ctx.go('map')} aria-label="Change area">
+            <PinIcon /><span>Indiranagar</span><ChevronDown size={14} />
+          </Tap>
+        )}
         <span className="row-gap">
           <IconBtn icon={Bell} label="Notifications" onClick={() => ctx.toast('You’re all caught up')} />
           <Tap scale={0.9} className="bare" onClick={() => ctx.go('profile', true)}><Avatar src={ME.avatar} name={ME.name} size={36} /></Tap>
         </span>
       </div>
 
-      <Tap className="area" scale={0.98} onClick={() => ctx.go('map')}>
-        <LivePin /><h1>Indiranagar</h1>
-      </Tap>
+      {!vivid && (
+        <Tap className="area" scale={0.98} onClick={() => ctx.go('map')}>
+          <LivePin /><h1>Indiranagar</h1>
+        </Tap>
+      )}
 
       <Pills opts={CATS} val={cat} set={setCat} />
 
       <div className="hscroll hero-rail">
-        <AnimatePresence mode="popLayout">
+        {/* Vivid: a carousel doesn't parade in card by card. On a category change the cards that stay slide to their
+            new slots and the newcomers fade in, all at once */}
+        <AnimatePresence mode="popLayout" initial={!vivid}>
           {list.map((c, i) => (
-            <motion.div key={c.id} layout initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0, transition: { ...soft, delay: i * 0.05 } }} exit={{ opacity: 0, scale: 0.9 }}>
+            <motion.div key={c.id} layout transition={vivid ? { layout: vspring } : undefined}
+              initial={vivid ? { opacity: 0 } : { opacity: 0, x: 30 }}
+              animate={vivid ? { opacity: 1, x: 0, transition: { duration: 0.24, ease: VE } } : { opacity: 1, x: 0, transition: { ...soft, delay: i * 0.05 } }}
+              exit={vivid ? { opacity: 0, scale: 0.96, transition: { duration: 0.12, ease: VE } } : { opacity: 0, scale: 0.9 }}>
               <Tap as="div" className="hero-card" scale={0.97} onClick={() => open(c)}>
                 <Img src={c.cover} className="fill" />
                 <div className="shade" />
-                {c.hot && <span className="tag hot"><Glyph name="fire" size={14} /> Trending</span>}
+                {c.hot && <span className="tag hot">{vivid ? <LiveFlame /> : <Glyph name="fire" size={14} />} Trending</span>}
                 <div className="hero-meta">
                   <Logo c={c} size={44} />
                   <h3>{c.name} <Verified c={c} /></h3>
@@ -70,8 +88,14 @@ export function Home({ ctx }) {
         </AnimatePresence>
       </div>
 
-      <Tap as="div" className="mapcard" scale={0.98} onClick={() => ctx.go('map')}>
-        <MapView key={cat} campaigns={list} onPick={open} interactive={false} pad={[28, 28, 64, 28]} />
+      <Tap as="div" className={vivid ? 'mapcard mapcard-notch' : 'mapcard'} scale={0.98} onClick={() => ctx.go('map')}>
+        {vivid ? (
+          <NotchMap>
+            <MapView key={cat} campaigns={list} onPick={open} interactive={false} pad={[28, 28, 64, 28]} />
+          </NotchMap>
+        ) : (
+          <MapView key={cat} campaigns={list} onPick={open} interactive={false} pad={[28, 28, 64, 28]} />
+        )}
         <span className="mapcard-cta"><MapPin size={16} />{list.length} live nearby<ChevronRight size={16} /></span>
       </Tap>
 
@@ -90,52 +114,64 @@ export function Home({ ctx }) {
         <div><b>@IndiranagarEats</b><span>Best of this week</span></div>
         <ArrowUpRight size={18} />
       </Tap>
-      <StickerFooter />
+      <PosterFooter still={vivid} />
       <div className="tabspace" />
       <CreatorTabs ctx={ctx} on="home" />
     </div>
   );
 }
 
-/* End-of-feed sign-off: the Solo wordmark fading in from nothing, with the sticker set lining the bottom edge,
-   climbing the sides and dipping in the middle. Each sticker pops up from below on its own spring, then idles;
-   drag one and it springs back. */
-const STICKERS = [
-  // name, left %, bottom px (negative = tucked under the edge), width px, rest rotation, z
-  ['rock', -8, -30, 128, -10, 2],
-  ['phone', -5, 64, 76, -20, 3],
-  ['like', 17, -12, 66, -12, 5],
-  ['ringlight', 20, -10, 70, -8, 1],
-  ['swirl', 31, -34, 98, 10, 3],
-  ['mic', 45, -16, 38, 24, 1],
-  ['camera', 47, -26, 90, 4, 4],
-  ['splat', 60, -22, 84, -12, 2],
-  ['megaphone', 63, 6, 66, -10, 3],
-  ['bush', 70, -28, 124, 4, 5],
-  ['ringcup', 77, 34, 62, 10, 3],
-  ['chat', 84, 96, 58, 14, 4],
-];
-// pop the sides first, then work in toward the middle
-const popOrder = (x) => Math.abs(x + 4 - 46);
-
-function StickerFooter() {
+/* End-of-feed sign-off: the HYPER LOCAL poster in layers (public/poster, cut by icon-assets/hyperlocal-poster/cut.py).
+   Two paint rings, far wider than the screen, run off its left, right and bottom edges (and fade out upward), so the
+   wordmark and tagline sit in the clear middle. The rings spin in and settle, then keep drifting slowly in opposite
+   directions; the wordmark pops up in the centre. */
+// still (Vivid): no scroll-reveal choreography; the footer is simply there
+/** Vivid "Trending": a real flame. Gradient-filled (gold core, orange body, red tips) with a brighter inner tongue;
+ *  it flickers in a loop (the body sways and stretches from its base, the core breathes out of step). */
+function LiveFlame() {
+  const id = useId().replace(/:/g, '');
   return (
-    <motion.footer className="sticker-foot" initial="out" whileInView="in" viewport={{ once: true, amount: 0.3 }}>
-      <motion.div className="sticker-mark" role="img" aria-label="Solo"
-        variants={{ out: { y: 24, opacity: 0 }, in: { y: 0, opacity: 1, transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } } }} />
-      <p className="sticker-tag">Made for creators, around the corner</p>
-      <div className="sticker-pile">
-        {STICKERS.map(([n, x, y, w, r, z]) => (
-          <motion.div key={n} className="sticker" style={{ left: `${x}%`, bottom: y, width: w, zIndex: z }}
-            variants={{
-              out: { y: 120 + w, rotate: r + (x < 45 ? -30 : 30) },
-              in: { y: 0, rotate: r, transition: { type: 'spring', stiffness: 240, damping: 15, delay: 0.25 + (46 - popOrder(x)) * 0.014 } },
-            }}
-            drag dragSnapToOrigin dragElastic={0.6} whileDrag={{ scale: 1.15, rotate: 0, zIndex: 20 }} whileTap={{ scale: 1.08 }}
-            onDragStart={() => haptic()}>
-            <img src={`/stickers/${n}.png`} alt="" draggable={false} style={{ animationDelay: `${1.8 + (x + 10) * 0.031}s` }} />
-          </motion.div>
-        ))}
+    <svg className="live-flame" width="14" height="16" viewBox="0 0 24 28" aria-hidden>
+      <defs>
+        <linearGradient id={`fo${id}`} x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#ffb31a" />
+          <stop offset=".45" stopColor="#ff6a1a" />
+          <stop offset="1" stopColor="#ff2d3d" />
+        </linearGradient>
+        <linearGradient id={`fi${id}`} x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#fff6c2" />
+          <stop offset="1" stopColor="#ffd23a" />
+        </linearGradient>
+      </defs>
+      <path className="lf-body" fill={`url(#fo${id})`} d="M12 1.5c1.2 4.2 5.6 6.6 7.4 11 2 4.9-.7 13-7.4 13S2.6 21.3 4 16.3c.8-2.8 2.8-4.1 3.6-6.6.4 2.3 1.5 3.3 2.6 3.6C9.6 8.6 10.6 4.6 12 1.5Z" />
+      <path className="lf-core" fill={`url(#fi${id})`} d="M12.4 13.2c.6 2.4 3.6 3.9 3.6 7.2 0 2.6-1.8 4.6-4 4.6s-4-1.7-4-4.1c0-2 1.3-3 2-4.6.4 1 .9 1.5 1.5 1.6-.2-1.7.2-3.3.9-4.7Z" />
+    </svg>
+  );
+}
+
+function PosterFooter({ still }) {
+  const word = useRef(null);
+  return (
+    <motion.footer className="poster-foot" {...(still ? { initial: false, animate: 'in' } : { initial: 'out', whileInView: 'in', viewport: { once: true, amount: 0.3 } })}>
+      <div className="poster-stage" aria-hidden>
+        <motion.div className="poster-ring outer"
+          variants={{ out: { scale: 0.55, rotate: -120, opacity: 0 }, in: { scale: 1, rotate: 0, opacity: 1, transition: { type: 'spring', stiffness: 70, damping: 16 } } }}>
+          <img src="/poster/ring-outer.svg" alt="" draggable={false} />
+        </motion.div>
+        <motion.div className="poster-ring inner"
+          variants={{ out: { scale: 0.5, rotate: 140, opacity: 0 }, in: { scale: 1, rotate: 0, opacity: 1, transition: { type: 'spring', stiffness: 80, damping: 15, delay: 0.08 } } }}>
+          <img src="/poster/ring-inner.svg" alt="" draggable={false} />
+        </motion.div>
+      </div>
+      <div className="poster-center">
+        {/* letter by letter: they drop in when the footer scrolls into view; tap for a ripple */}
+        <div className="poster-word" onClick={() => word.current?.wave()}>
+          <HlWordmark ref={word} intro={still ? false : 'view'} />
+        </div>
+        <motion.p className="poster-by" aria-label="by Solo"
+          variants={{ out: { opacity: 0, y: 6 }, in: { opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.45 } } }}><span>by</span><img src="/solo-white.svg" alt="" draggable={false} /></motion.p>
+        <motion.p className="poster-tag"
+          variants={{ out: { opacity: 0 }, in: { opacity: 1, transition: { duration: 0.5, delay: 0.55 } } }}>Made for creators, around the corner</motion.p>
       </div>
     </motion.footer>
   );
@@ -482,6 +518,7 @@ function useCountdown(sec) {
 }
 
 export function Tasks({ ctx }) {
+  const vivid = useVivid();
   const h = ctx.camp.handle, reel = isReel(ctx.sc);
   const d = reel
     ? [`Collab with @${h}`, 'Add #ad disclosure', 'Hashtags in caption']
@@ -497,7 +534,7 @@ export function Tasks({ ctx }) {
   return (
     <div className="screen">
       <Header ctx={ctx} title={reel ? 'Reel' : 'Story'} right={<span className="chip"><Clock size={13} />{clock}</span>} />
-      <div className="progress"><motion.i animate={{ width: `${(n / total) * 100}%` }} transition={spring} /></div>
+      <div className="progress">{vivid ? <Fill live pct={(n / total) * 100} /> : <motion.i animate={{ width: `${(n / total) * 100}%` }} transition={spring} />}</div>
       <List className="stack" gap={10}>
         {d.map((t, i) => {
           const on = done.includes(i);
@@ -539,7 +576,7 @@ export function Tasks({ ctx }) {
       </List>
       <p className="hint"><ShieldCheck size={14} /> {reel ? 'Don’t post yet. We’ll tell you when.' : 'The store manager checks this link. Keep it up 24h.'}</p>
       <div className="cta-dock">
-        <Btn dis={n < total} onClick={() => ctx.go('review', false, true)}>{n < total ? `${n}/${total}` : reel ? 'Send draft' : 'Submit'}</Btn>
+        <Btn hue="pink" dis={n < total} onClick={() => ctx.go('review', false, true)}>{n < total ? `${n}/${total}` : reel ? 'Send draft' : 'Submit'}</Btn>
       </div>
     </div>
   );
@@ -547,6 +584,7 @@ export function Tasks({ ctx }) {
 
 /* ================= Review / Result ================= */
 export function Review({ ctx }) {
+  const vivid = useVivid();
   const managed = ctx.sc.tier === 'managed', reel = isReel(ctx.sc);
   const steps = reel
     ? ['Draft sent', managed ? 'WLDD review' : 'Outlet review', 'Go live', '7-day views', 'Payout']
@@ -555,9 +593,10 @@ export function Review({ ctx }) {
     <div className="screen">
       <Header ctx={ctx} back={false} />
       <div className="col">
+        {vivid ? <div className="hour hl-hour"><AnimatedHourglass size={64} /></div> :
         <motion.div className="hour" animate={{ rotate: [0, 0, 180, 180] }} transition={{ repeat: Infinity, duration: 2.6, times: [0, 0.4, 0.6, 1], ease: 'easeInOut' }}>
           <Glyph name="hourglass" size={64} color="var(--text)" stroke={1.4} />
-        </motion.div>
+        </motion.div>}
         <Big sub="Usually within 2 hours. We’ll ping you on WhatsApp.">Under review</Big>
         <div className="steps">
           {steps.map((s, i) => (
@@ -703,7 +742,7 @@ function GoLive({ ctx }) {
       </div>
       <div className="dock-inline two">
         <Btn kind="ghost" onClick={() => ctx.go('mine', true)}>Later</Btn>
-        <Btn dis={!link} icon={Send} onClick={() => ctx.go('views', false, true)}>I’ve posted</Btn>
+        <Btn hue="pink" dis={!link} icon={Send} onClick={() => ctx.go('views', false, true)}>I’ve posted</Btn>
       </div>
     </div>
   );
@@ -770,8 +809,13 @@ function Roll({ to }) {
   return <span ref={ref}>0</span>;
 }
 
+const rupees = (t) => +String(t).replace(/[^0-9]/g, '');
+// running total at each step: the posting credit, then credit + that milestone's bonus
+const LADDER = [{ views: 0, reward: rupees(REEL_BASE) }, ...MILESTONES.map(([m, amt]) => ({ views: m, reward: rupees(REEL_BASE) + rupees(amt) }))];
+
 export function Views({ ctx }) {
   const c = ctx.camp;
+  const vivid = useVivid();
   const [toast, show] = useToast();
   const [day, setDay] = useState(1);
   const views = DAY_VIEWS[day - 1], locked = day >= 7;
@@ -808,8 +852,15 @@ export function Views({ ctx }) {
         </div>
       </motion.div>
 
+      {/* Vivid: the views bonus as the Solo payout ladder (running totals, DESIGN.md 4.2) */}
+      {vivid && (
+        <section className="hl-ladder">
+          <PayoutLadder steps={LADDER} current={views} earned={rupees(REEL_BASE) + (earned ? rupees(earned[1]) : 0)}
+            max={LADDER[LADDER.length - 1].reward} note={locked ? 'views locked, payout ready' : 'views lock on day 7'} />
+        </section>
+      )}
       {/* views bonus: cash stacks over a live track. no card, the art carries it */}
-      <section className="goal">
+      {!vivid && <section className="goal">
         <div className="goal-head">
           <b>Views bonus</b>
           <small>{locked ? <>Final <b>{earned?.[1] || 'none'}</b></> : next ? <><b>{(next[0] - views).toLocaleString('en-IN')}</b> views to {next[1]}</> : 'Top bonus reached'}</small>
@@ -835,7 +886,7 @@ export function Views({ ctx }) {
           {[0, ...MILESTONES.map(([m]) => m)].map((m, i) => <span key={m} className={`gtick ${views >= m ? 'hit' : ''}`} style={{ left: `${12.5 + i * 25}%` }} />)}
           {!locked && <motion.span className="gtrack-head" initial={{ left: 0 }} animate={{ left: `${12.5 + trackPct(views) * 0.75}%` }} transition={{ ...soft, delay: 0.15 }} />}
         </div>
-      </section>
+      </section>}
 
       {/* 7-day window: plain blocks */}
       <section className="dayblocks">
@@ -912,11 +963,13 @@ export function Payout({ ctx }) {
   const [to, setTo] = useState('upi');
   const [paid, setPaid] = useState(false);
   const dark = useContext(Theme) === 'dark';
+  const vivid = useVivid();
   const dest = [
     { k: 'upi', art: <span className="opt-art upi"><img src="/brands/upi-mark.svg" alt="UPI" draggable={false} /></span>, t: 'UPI', tag: 'Instant', d: 'priya@okaxis', a: '₹800' },
     { k: 'wallet', art: <span className="opt-art"><img src={`/icons/3d/${dark ? 'dark/' : ''}wallet.png`} alt="" draggable={false} /></span>, t: 'Solo wallet', d: 'Withdraw any time', a: '₹800' },
     { k: 'credit', art: <span className="opt-art brand"><Logo c={c} size={44} radius={12} /></span>, t: `${c.name} credit`, tag: '+20%', hot: true, d: 'Spend at the counter', a: '₹960', was: '₹800' },
   ];
+  if (paid && vivid) return <Paid ctx={ctx} credit={to === 'credit'} amt={to === 'credit' ? 960 : 800} />;
   if (paid) return (
     <div className="screen center">
       <div className="burst"><DrawCheck /><Confetti /></div>
@@ -932,6 +985,18 @@ export function Payout({ ctx }) {
   );
   return (
     <div className="screen payout-screen">
+      {/* Vivid (DESIGN.md 3.1): the bonus is the stage (banknote lines, metal amount); the choices sit on the sheet */}
+      {vivid ? (<>
+        <VStage guilloche>
+          <Header ctx={ctx} title="Payout" />
+          <div className="hl-stage-body">
+            <div className="hl-stage-label">Views bonus · 21,480 views by day 7</div>
+            <div className="v-display hl-stage-big metal-text tnum">₹<Count to={800} /></div>
+            <div className="hl-stage-row as-note"><Check size={16} strokeWidth={3} /><div><b>{REEL_BASE} credit at {c.name}</b><small>Guaranteed for posting · added to your wallet</small></div></div>
+          </div>
+        </VStage>
+        <VSheet title="Where should the bonus go?" />
+      </>) : (<>
       {/* summary band: its own tinted background, the choices sit on a sheet that overlaps it */}
       <div className="payout-top">
         <Guilloche />
@@ -939,15 +1004,16 @@ export function Payout({ ctx }) {
         <div className="views-card payout-hero">
           <span className="ph-glow" aria-hidden="true"><i /><i /><i /></span>
           <small>Views bonus · 21,480 views by day 7</small>
-          <h1 className="huge">₹800</h1>
+          <h1 className="huge">{vivid ? <Count to={800} prefix="₹" /> : '₹800'}</h1>
         </div>
         <div className="base-card">
           <span><Check size={16} strokeWidth={3} /></span>
           <div><b>{REEL_BASE} credit at {c.name}</b><small>Guaranteed for posting · added to your wallet</small></div>
         </div>
       </div>
+      </>)}
       <div className="payout-sheet">
-        <b className="h3">Where should the bonus go?</b>
+        {!vivid && <b className="h3">Where should the bonus go?</b>}
         <div className="stack" style={{ gap: 10 }}>
           {dest.map((d) => {
             const on = to === d.k;
@@ -956,13 +1022,40 @@ export function Payout({ ctx }) {
                 {d.art}
                 <div><b>{d.t}{d.tag && <em className={`opt-tag ${d.hot ? 'hot' : ''}`}>{d.tag}</em>}</b><span>{d.d}</span></div>
                 <span className="opt-amt">{d.was && <s>{d.was}</s>}<b>{d.a}</b></span>
-                <span className={`radio ${on ? 'on' : ''}`}><motion.i initial={false} animate={{ scale: on ? 1 : 0, opacity: on ? 1 : 0 }} transition={{ type: 'spring', stiffness: 600, damping: 26 }} /></span>
+                <span className={`radio ${on ? 'on' : ''}`}><motion.i initial={false} animate={vivid ? { scale: on ? 1 : 0.6, opacity: on ? 1 : 0 } : { scale: on ? 1 : 0, opacity: on ? 1 : 0 }}
+                  transition={vivid ? { duration: 0.18, ease: VE } : { type: 'spring', stiffness: 600, damping: 26 }} /></span>
               </Tap>
             );
           })}
         </div>
       </div>
-      <div className="cta-dock"><Btn onClick={() => { haptic(20); setPaid(true); }}>Claim {dest.find((d) => d.k === to).a} bonus</Btn></div>
+      {/* Vivid: the amount in the label rolls (₹800 → ₹960) instead of the label being swapped */}
+      <div className="cta-dock"><Btn hue="lime" onClick={() => { haptic(20); setPaid(true); }}>Claim {vivid ? <Count still to={to === 'credit' ? 960 : 800} prefix="₹" /> : dest.find((d) => d.k === to).a} bonus</Btn></div>
+    </div>
+  );
+}
+
+/* Vivid's one authored moment: the payout landing. A dark lime aura card (the same material as the wallet balance)
+   blooms once while the tick draws and the amount rolls up from zero; the details settle in under it. ~800ms, then
+   nothing moves. No confetti. */
+function Paid({ ctx, credit, amt }) {
+  const c = ctx.camp;
+  return (
+    <div className="screen center paid">
+      <motion.div className="paid-card v-bloom" initial={{ opacity: 0, y: 6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.36, ease: VE }}>
+        <span className="paid-tick" aria-hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24"><motion.path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"
+            initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.32, ease: VE, delay: 0.2 }} /></svg>
+        </span>
+        <small>{credit ? `${c.name} credit` : 'Bonus paid'}</small>
+        <h1 className="huge"><Count always to={amt} prefix="₹" /></h1>
+        <p>{credit ? `₹1,160 credit at ${c.name}, with your ${REEL_BASE} for posting` : `On its way to priya@okaxis. ${REEL_BASE} credit at ${c.name} is in your wallet.`}</p>
+      </motion.div>
+      <span className="coins-pop static v-enter" style={{ '--i': 6 }}><Glyph name="coin" size={20} color="var(--text)" /> +10 Solo Coins</span>
+      <div className="dock-inline v-enter" style={{ '--i': 7 }}>
+        <Btn onClick={() => ctx.go('home', true)}>Explore more offers</Btn>
+        <Btn kind="ghost" icon={UserPlus} onClick={() => ctx.toast('Invite link copied: you both get +20 coins')}>Invite a friend</Btn>
+      </div>
     </div>
   );
 }
@@ -986,8 +1079,10 @@ export function Strike({ ctx }) {
 
 /* ================= Mine ================= */
 export function Mine({ ctx }) {
+  const vivid = useVivid();
   const [tab, setTab] = useState('Active');
   const go = (i, p, s) => { ctx.setCamp(CAMPAIGNS[i]); ctx.setSc(p); ctx.go(s); };
+  const order = ['Active', 'Done'];
   const rows = {
     Active: [
       { c: 0, f: 'Story', s: 'Under review', k: 'wait', a: () => go(0, { format: 'story' }, 'review') },
@@ -1005,8 +1100,10 @@ export function Mine({ ctx }) {
   return (
     <div className="screen">
       <div className="topbar"><h1 className="h1">Mine</h1></div>
-      <Segment opts={['Active', 'Done']} val={tab} set={setTab} id="mineseg" />
-      <List key={tab} className="stack" gap={10}>
+      {!vivid && <Segment opts={['Active', 'Done']} val={tab} set={setTab} id="mineseg" />}
+      {/* the rows come in from the side of the chosen segment */}
+      {(() => { const list = (
+      <List key={tab} className="stack" gap={10} dir={order.indexOf(tab) ? 1 : -1}>
         {rows[tab].map((r, i) => {
           const c = CAMPAIGNS[r.c];
           return (
@@ -1017,7 +1114,11 @@ export function Mine({ ctx }) {
             </Item>
           );
         })}
-      </List>
+      </List>);
+      // Vivid: folder tabs (in progress = violet, done = gold), the list sits in the open tab's panel
+      return vivid ? (
+        <VTabs val={tab} set={setTab} tabs={[{ id: 'Active', label: 'Active', icon: 'hourglass', hue: 'violet' }, { id: 'Done', label: 'Done', icon: 'success', hue: 'gold' }]}>{list}</VTabs>
+      ) : list; })()}
       <div className="tabspace" />
       <CreatorTabs ctx={ctx} on="mine" />
     </div>
@@ -1027,24 +1128,42 @@ export function Mine({ ctx }) {
 /* ================= Wallet ================= */
 export function Wallet({ ctx }) {
   const [toast, show] = useToast();
+  const vivid = useVivid();
+  // Vivid: the cards arrive with the page (no second entrance of their own); only the balance rolls up
+  const arrive = (o) => (vivid ? { initial: false, transition: { duration: 0.12, ease: VE } } : o);
   return (
     <div className="screen">
+      {/* Vivid (DESIGN.md 3.1): the balance is the screen's one moment, a full-bleed stage; the rest sits on the sheet */}
+      {vivid ? (<>
+        <VStage coin>
+          <div className="topbar"><h1 className="h1">Wallet</h1></div>
+          <div className="hl-stage-body">
+            <div className="hl-stage-label">Ready to withdraw</div>
+            <div className="v-display hl-stage-big metal-text tnum">₹<Count to={ME.cash} /></div>
+            <div className="hl-stage-sub"><b>+₹200</b> this week</div>
+            <button type="button" className="hl-stage-cta" onClick={() => show('Sent to you@upi')}><UpiMark size={16} /> Withdraw to UPI</button>
+          </div>
+        </VStage>
+        <VSheet title="Your rewards" />
+      </>) : (<>
       <div className="topbar"><h1 className="h1">Wallet</h1></div>
-      <motion.div className="balance" initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={soft}>
+      <motion.div className="balance" {...arrive({ initial: { opacity: 0, y: 16, scale: 0.98 }, animate: { opacity: 1, y: 0, scale: 1 }, transition: soft })}>
         <div className="glow" />
         <small>Balance</small>
         <h1 className="huge"><Count to={ME.cash} prefix="₹" /></h1>
-        <Btn icon={ArrowUpRight} onClick={() => show('Sent to you@upi')}>Withdraw</Btn>
+        <Btn hue="lime" icon={ArrowUpRight} onClick={() => show('Sent to you@upi')}>Withdraw</Btn>
       </motion.div>
-      <motion.div className="coins" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...soft, delay: 0.08 }}
-        whileTap={{ scale: 0.98 }} onClick={() => ctx.toast('Coins unlock bigger campaigns')} style={{ cursor: 'pointer' }}>
-        <motion.span animate={{ rotateY: [0, 360] }} transition={{ repeat: Infinity, duration: 1.1, ease: [0.45, 0, 0.2, 1], repeatDelay: 4 }}><Glyph name="coin" size={40} color="var(--text)" /></motion.span>
+      </>)}
+      <motion.div className="coins" {...arrive({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { ...soft, delay: 0.08 } })}
+        whileTap={{ scale: vivid ? 0.97 : 0.98 }} onClick={() => ctx.toast('Coins unlock bigger campaigns')} style={{ cursor: 'pointer' }}>
+        {/* classic: the coin flips every few seconds. Vivid: still (a loop on a still screen is decoration) */}
+        <motion.span animate={vivid ? { rotateY: 0 } : { rotateY: [0, 360] }} transition={vivid ? { duration: 0 } : { repeat: Infinity, duration: 1.1, ease: [0.45, 0, 0.2, 1], repeatDelay: 4 }}><Glyph name="coin" size={40} color="var(--text)" /></motion.span>
         <div><b><Count to={ME.coins} /></b><small>Solo Coins</small></div>
         <ChevronRight size={18} className="muted" />
       </motion.div>
       <div className="hscroll tickets">
         {[[CAMPAIGNS[0], 'Free cold brew', 'SOLO-7Q2K'], [CAMPAIGNS[1], 'Free macaron', 'Used']].map(([c, t, code], i) => (
-          <motion.div key={t} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ ...soft, delay: 0.15 + i * 0.06 }}>
+          <motion.div key={t} {...arrive({ initial: { opacity: 0, x: 30 }, animate: { opacity: 1, x: 0 }, transition: { ...soft, delay: 0.15 + i * 0.06 } })}>
             <Tap as="div" className={`mini-ticket ${code === 'Used' ? 'used' : ''}`} onClick={() => code !== 'Used' && show('Copied')}>
               <Logo c={c} size={52} />
               <div><b>{t}</b><span>{c.name}</span><code>{code}</code></div>
@@ -1106,5 +1225,54 @@ function LivePin() {
         <circle cx="12" cy="9" r="2.8" style={{ fill: 'var(--bg)' }} />
       </svg>
     </span>
+  );
+}
+
+/** Vivid: the map is cut around its "live nearby" pill, which sits bottom-right. The cut's inner turn is
+ *  concentric with the pill's round end (radius = pill radius + gap) and flows straight into the outer
+ *  turn, so the notch reads as one smooth S-curve. A glassy gradient rim traces the whole outline. */
+function NotchMap({ children }) {
+  const ref = useRef(null);
+  const gid = 'rim' + useId().replace(/:/g, '');
+  const [d, setD] = useState(null);
+  useLayoutEffect(() => {
+    const box = ref.current?.parentElement; if (!box) return;
+    const draw = () => {
+      const pill = box.querySelector('.mapcard-cta'); if (!pill) return;
+      const W = box.clientWidth, H = box.clientHeight, R = 20, g = 8;
+      const ph = pill.offsetHeight, pr = ph / 2;
+      const nw = pill.offsetWidth + g, nh = ph + g, t = H - nh, x0 = W - nw;
+      const rc = pr + g, rv = Math.max(nh - rc, 0); // concave (concentric with pill) + convex = notch height
+      setD(`M0 ${R}A${R} ${R} 0 0 1 ${R} 0H${W - R}A${R} ${R} 0 0 1 ${W} ${R}`
+        + `V${t - R}A${R} ${R} 0 0 1 ${W - R} ${t}`
+        + `H${x0 + rc}A${rc} ${rc} 0 0 0 ${x0} ${t + rc}`
+        + `V${H - rv}A${rv} ${rv} 0 0 1 ${x0 - rv} ${H}`
+        + `H${R}A${R} ${R} 0 0 1 0 ${H - R}Z`);
+    };
+    draw();
+    const ro = new ResizeObserver(draw); ro.observe(box);
+    const pill = box.querySelector('.mapcard-cta'); if (pill) ro.observe(pill);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <>
+      <div ref={ref} className="notch-map" style={d ? { clipPath: `path('${d}')` } : undefined}>{children}</div>
+      {d && (
+        <svg className="notch-rim" aria-hidden>
+          <defs>
+            <linearGradient id={gid} x1="0" y1="0" x2="0.35" y2="1">
+              <stop offset="0" stopColor="#fff" stopOpacity=".34" />
+              <stop offset=".45" stopColor="#fff" stopOpacity=".08" />
+              <stop offset="1" stopColor="#fff" stopOpacity=".18" />
+            </linearGradient>
+            <clipPath id={`${gid}c`}><path d={d} /></clipPath>
+            <filter id={`${gid}b`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" /></filter>
+          </defs>
+          {/* inner shadow: a thick blurred dark stroke, clipped to the inside of the outline, so the map sits recessed */}
+          <g clipPath={`url(#${gid}c)`}><path className="rim-shade" d={d} filter={`url(#${gid}b)`} /></g>
+          <path className="rim-line" d={d} stroke={`url(#${gid})`} />
+        </svg>
+      )}
+    </>
   );
 }

@@ -6,7 +6,7 @@ import { Bell, Plus, Minus, ChevronRight, X, Check, Download, Camera, ShieldChec
 import { CAMPAIGNS, CATS, SUBMISSIONS, BUDGET, REEL_PAYOUTS, photosOf } from '../lib/data';
 import {
   Tap, Btn, IconBtn, Header, Big, Img, Avatar, List, Item, Count, Segment, Ring, DrawCheck, Glyph, IgGlyph,
-  TabSpace, Pills, SwipeCard, spring, soft, useToast, Toast, haptic, Logo,
+  TabSpace, Pills, VTabs, VStage, VSheet, SwipeCard, spring, soft, useToast, Toast, haptic, Logo, useVivid, VE, VSHEET, Fill,
 } from './ui';
 
 const BTabs = TabSpace;
@@ -20,7 +20,7 @@ export function BLogin({ ctx }) {
         <div className="mosaic">{CAMPAIGNS.filter((c) => c.gallery.length).slice(0, 4).map((c, i) => (
           <motion.div key={c.id} initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...soft, delay: i * 0.07 }}><Img src={c.cover} className="fill" /></motion.div>
         ))}</div>
-        <div className="shade" /><img src="/solo-lime.svg" className="logo lg" alt="Solo" />
+        <div className="shade" /><img src="/logo/hyperlocal-wordmark.png" className="logo wordmark" alt="Hyper Local" />
       </div>
       <div className="col">
         <Big>For outlets</Big>
@@ -79,27 +79,34 @@ export function BOnboard({ ctx }) {
   );
 }
 
+// Vivid: the line draws once in 700ms and its fill fades in under the tail of it (classic: 1.2s + a late fill)
 const Spark = () => {
+  const vivid = useVivid();
   const pts = [8, 14, 11, 20, 18, 26, 24, 34, 30, 41, 46, 52];
   const d = pts.map((v, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1)) * 300} ${60 - v}`).join(' ');
   return (
     <svg viewBox="0 0 300 64" className="spark" preserveAspectRatio="none">
       <defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style={{ stopColor: 'var(--text)', stopOpacity: 0.3 }} /><stop offset="1" style={{ stopColor: 'var(--text)', stopOpacity: 0 }} /></linearGradient></defs>
-      <motion.path d={`${d} L300 64 L0 64 Z`} fill="url(#sg)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8, duration: 0.6 }} />
-      <motion.path d={d} fill="none" style={{ stroke: 'var(--text)' }} strokeWidth="2.5" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.1 }} />
+      <motion.path d={`${d} L300 64 L0 64 Z`} fill="url(#sg)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={vivid ? { delay: 0.4, duration: 0.4, ease: VE } : { delay: 0.8, duration: 0.6 }} />
+      <motion.path d={d} fill="none" style={{ stroke: 'var(--text)' }} strokeWidth="2.5" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={vivid ? { duration: 0.7, ease: VE, delay: 0.08 } : { duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.1 }} />
     </svg>
   );
 };
 
 export function BHome({ ctx }) {
   const F = ctx.camp;
+  const vivid = useVivid();
+  // Vivid: cards arrive with the page; numbers roll, the line draws and the meters fill once. No per-card parade.
+  const arrive = (o) => (vivid ? { initial: false } : o);
   return (
     <div className="screen">
+      {(() => {
+        const top = (<>
       <div className="topbar">
         <span className="row-gap"><Logo c={F} size={38} /><b className="h3">{F.name}</b></span>
         <IconBtn icon={Bell} label="Alerts" onClick={() => ctx.go('b_subs', true)} />
       </div>
-      <motion.div className="reach" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={soft}>
+      <motion.div className="reach" {...arrive({ initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: soft })}>
         <small>Reach this fortnight</small>
         <h1 className="huge"><Count to={62} suffix="k" /></h1>
         <Spark />
@@ -109,9 +116,12 @@ export function BHome({ ctx }) {
         <div><b><Count to={33} /></b><small>Posts</small></div>
         <div><b><Count to={21} /></b><small>Redeemed</small></div>
       </div>
+        </>);
+        return vivid ? <><VStage>{top}</VStage><VSheet title="Needs you" /></> : top;
+      })()}
       <AnimatePresence initial={false}>
         {ctx.sc.capHit && (
-          <motion.div key="paused" className="banner" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={soft}>
+          <motion.div key="paused" className="banner" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={vivid ? { duration: 0.24, ease: VE } : soft}>
             <PauseCircle size={22} className="banner-ico" />
             <div><b>Offer paused</b><span>Budget cap of ₹{BUDGET.cap.toLocaleString('en-IN')} reached. Creators can’t join right now.</span></div>
             <Tap className="banner-btn" scale={0.92} onClick={() => { ctx.setSc({ capHit: false }); ctx.toast('Cap raised to ₹20,000 · offer live'); }}>Raise cap</Tap>
@@ -130,12 +140,12 @@ export function BHome({ ctx }) {
       </List>
       <div className="lrow">
         <span className="ico-tile"><Glyph name="verified" size={22} color="var(--text)" /></span>
-        <div className="lrow-txt"><b>Solo Verified</b><div className="meter sm"><motion.i initial={{ width: 0 }} animate={{ width: '66%' }} transition={{ ...soft, delay: 0.3 }} /></div></div>
+        <div className="lrow-txt"><b>Solo Verified</b><div className="meter sm"><Fill pct={66} delay={0.3} /></div></div>
         <span className="muted">33/50</span>
       </div>
       <div className="hscroll camp-rail">
         {[[pic(F, 0), 'Opening month', 'Live', `${F.slots[0]}/${F.slots[1]}`], [pic(F, 1), 'Weekday 2×', 'Soon', 'Mon']].map(([s, t, st, m], i) => (
-          <motion.div key={t} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ ...soft, delay: 0.2 + i * 0.06 }}>
+          <motion.div key={t} {...arrive({ initial: { opacity: 0, x: 24 }, animate: { opacity: 1, x: 0 }, transition: { ...soft, delay: 0.2 + i * 0.06 } })}>
             <Tap as="div" className="camp-card" scale={0.97} onClick={() => ctx.go('b_report', true)}>
               <Img src={s} className="fill" /><div className="shade" />
               <span className={`status ${st === 'Live' ? 'live' : 'off'}`}>{st === 'Live' && <i className="pulse" />}{st}</span>
@@ -156,7 +166,7 @@ function BudgetRow({ capHit }) {
   return (
     <div className="budget">
       <div className="budget-top"><b>Budget</b><span><b>₹{spent.toLocaleString('en-IN')}</b> of ₹{BUDGET.cap.toLocaleString('en-IN')}</span></div>
-      <div className={`meter ${capHit ? 'full' : ''}`}><motion.i initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ ...soft, delay: 0.2 }} /></div>
+      <div className={`meter ${capHit ? 'full' : ''}`}><Fill pct={pct} delay={0.2} /></div>
       <small>Today ₹{BUDGET.today.toLocaleString('en-IN')} of ₹{BUDGET.daily.toLocaleString('en-IN')} daily limit · pauses on its own at the cap</small>
     </div>
   );
@@ -273,6 +283,7 @@ const REEL_NOTES = [
 const STORY_MS = 8000; // prototype clip length
 
 export function BSubs({ ctx }) {
+  const vivid = useVivid();
   const [tab, setTab] = useState('Stories');
   const [gone, setGone] = useState([]);
   const [watch, setWatch] = useState(null);   // submission open in the full viewer
@@ -298,7 +309,8 @@ export function BSubs({ ctx }) {
     <>
       <div className="screen">
         <div className="topbar"><h1 className="h1">Approve</h1><span className="chip"><Timer size={13} /> 2h to act</span></div>
-        <Segment opts={['Stories', 'Reels']} val={tab} set={setTab} id="subseg" />
+        {!vivid && <Segment opts={['Stories', 'Reels']} val={tab} set={setTab} id="subseg" />}
+        {(() => { const deck = (
         <div className="deck">
           <AnimatePresence>
             {items.length === 0 && (
@@ -333,7 +345,11 @@ export function BSubs({ ctx }) {
               </SwipeCard>
             );
           })}
-        </div>
+        </div>);
+        // Vivid: stories (pink, social) and reels (violet) as folder tabs; the deck sits in the open tab's panel
+        return vivid ? (
+          <VTabs grow val={tab} set={setTab} tabs={[{ id: 'Stories', label: 'Stories', icon: 'story', hue: 'pink' }, { id: 'Reels', label: 'Reels', icon: 'reel', hue: 'violet' }]}>{deck}</VTabs>
+        ) : deck; })()}
         <BTabs ctx={ctx} on="b_subs" />
       </div>
       {host && createPortal(
@@ -400,6 +416,7 @@ function StoryViewer({ s, c, onClose, onApprove, onRedo }) {
 
 // "ask to redo": pick what to fix; failed AI checks come pre-selected. The creator gets this note and can resubmit.
 function RedoSheet({ s, c, onCancel, onSend }) {
+  const vivid = useVivid();
   const reel = s.kind === 'Reel';
   const failed = checksFor(s, c).filter((k) => !k.ok).map((k) => k.k);
   const [why, setWhy] = useState(reel ? ['hook'] : failed.length ? failed : ['product']);
@@ -408,9 +425,11 @@ function RedoSheet({ s, c, onCancel, onSend }) {
   const flip = (k) => setWhy((w) => (w.includes(k) ? w.filter((x) => x !== k) : [...w, k]));
   return (
     <>
-      <motion.div className="sheet-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onCancel} />
+      {/* Vivid: rises on the iOS sheet curve (420ms), leaves quicker (260ms); the scrim fades with it */}
+      <motion.div className="sheet-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: vivid ? { duration: 0.42, ease: VSHEET } : undefined }}
+        exit={{ opacity: 0, transition: vivid ? { duration: 0.26, ease: VE } : undefined }} onClick={onCancel} />
       <motion.div className="redo-sheet" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%', transition: { duration: 0.26, ease: [0.4, 0, 1, 1] } }}
-        transition={{ type: 'spring', stiffness: 380, damping: 36 }}>
+        transition={vivid ? { duration: 0.42, ease: VSHEET } : { type: 'spring', stiffness: 380, damping: 36 }}>
         <i className="grab" />
         <div className="redo-head">
           <Avatar name={s.name} size={40} />
@@ -473,7 +492,7 @@ export function BRedeem({ ctx }) {
           </motion.div>
           <div className="cta-dock two">
             <Btn kind="ghost" onClick={() => setStep(0)}>Back</Btn>
-            <Btn onClick={() => { haptic(20); setStep(2); }}>Mark redeemed</Btn>
+            <Btn hue="sun" onClick={() => { haptic(20); setStep(2); }}>Mark redeemed</Btn>
           </div>
         </>
       )}
@@ -496,14 +515,15 @@ export function BPayouts({ ctx }) {
             <Item key={r.id} className="card-row">
               <Avatar name={r.name} size={48} />
               <div className="lrow-txt"><b>@{r.handle}</b><span>{r.views.toLocaleString('en-IN')} views · {r.amount}</span></div>
+              {/* the same pill turns into the confirmation: colour crossfades, the tick materialises (Vivid: .v-swap) */}
               <Tap className={`status ${on ? 'ok' : 'wait'} as-btn`} scale={0.92} onClick={() => !on && setOk((o) => [...o, r.id])}>
-                {on ? <><Check size={12} strokeWidth={3} /> Approved</> : 'Approve'}
+                {on ? <><Check size={12} strokeWidth={3} className="v-swap" /> <span className="v-fade">Approved</span></> : 'Approve'}
               </Tap>
             </Item>
           );
         })}
       </List>
-      <div className="cta-dock"><Btn dis={all} onClick={() => { setOk(REEL_PAYOUTS.map((r) => r.id)); ctx.toast('₹1,100 sent to WLDD for payout'); }}>{all ? 'All approved' : 'Approve all · ₹1,100'}</Btn></div>
+      <div className="cta-dock"><Btn hue="lime" dis={all} onClick={() => { setOk(REEL_PAYOUTS.map((r) => r.id)); ctx.toast('₹1,100 sent to WLDD for payout'); }}>{all ? 'All approved' : 'Approve all · ₹1,100'}</Btn></div>
     </div>
   );
 }

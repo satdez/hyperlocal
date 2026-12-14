@@ -1,0 +1,486 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   HYPERLOCAL × VIVID v2: quiet surfaces, light where it matters
+   Maps Hyperlocal's tokens and components onto Solo's Vivid layer (app/vivid/vivid.css, a synced copy: don't edit it
+   here). Scoped to the phone when the Vivid look is on:
+     <html data-theme="vivid" data-mode="dark|light" data-brand="cyan">   (vivid.css tokens + classes)
+     <div class="device" data-look="vivid" data-theme="dark|light">       (this file)
+   - Work surfaces are neutral: flat cards + hairline, ink-pill primary actions, neutral chips (status = text colour).
+   - Colour is information: cyan marks "local / where you are" (the chosen category, the live pin, the active tab);
+     lime is money.
+   - Moments are auras (a dark field lit from inside): the payout band and wallet balance (lime), the brand's to-do (cyan).
+   - Photos carry the colour on discovery cards; offers on photos are plain white pills.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ── 1. tokens ── */
+.device[data-look="vivid"] {
+  --bg: var(--v-bg); --s1: var(--v-surface); --s2: var(--v-raised); --s3: #29292c;
+  --line: var(--v-line); --line2: var(--v-line-hi);
+  --text: var(--v-ink); --mute: var(--v-muted); --hi: var(--v-ink); --on-hi: var(--v-surface); --hole: var(--v-surface);
+  --lime: var(--v-lime); --lime-d: var(--v-lime-lo); --amber: var(--v-sun);
+  --accent: var(--v-cyan);
+  --accent-text: var(--v-cyan);
+  --pass-text: var(--v-sun);
+  --base: var(--v-bg);
+}
+.device[data-look="vivid"][data-theme="light"] {
+  --s2: #efefed; --s3: #e4e4e1; --red: #c4213c; --amber: #8f5a00; --lime-ink: #2f7a00;
+  --accent: var(--v-cyan-lo); --accent-text: #06615c; --pass-text: #7f5200;
+}
+.device[data-look="vivid"][data-theme="light"] :is(.dockwrap, .cta-dock:not(.result > .cta-dock)) {
+  --text: var(--v-ink); --mute: var(--v-muted); --hi: var(--v-ink); --on-hi: var(--v-surface); --hole: var(--v-surface);
+  --s2: #efefed; --s3: #e4e4e1; --line: var(--v-line); --line2: var(--v-line-hi); --lime: var(--v-lime);
+  color: var(--text);
+}
+
+/* ── 2. page: plain neutral ── */
+.device[data-look="vivid"] :is(.device-screen, .page) { background: var(--v-bg); }
+.device[data-look="vivid"] .device-screen:not(.phototop) .topfade {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--v-bg) 94%, transparent) 0%, color-mix(in srgb, var(--v-bg) 72%, transparent) 45%, transparent 100%);
+}
+.device[data-look="vivid"][data-theme="light"] .header { background: transparent; }
+.device[data-look="vivid"] .livepin { color: var(--accent); }
+
+/* ── 3. cards: flat surface + hairline (light: soft offset shadow). :where keeps selected states winning ── */
+.device[data-look="vivid"] :where(.card-row, .tier, .fmt-card, .facts > div, .group, .budget, .reach, .tile, .paybox, .note, .rule,
+  .coins, .area-page, .free, .pod, .vs > div, .qcard, .reel-hero, .redeem-card, .setup-tile, .views-card, .mini-ticket, .todo,
+  .spot, .base-card, .mini-card, .bigfield, .field, .linkfield, .otp span) {
+  border-color: transparent;
+  background: var(--v-surface);
+  box-shadow: inset 0 0 0 1px var(--v-line);
+}
+.device[data-look="vivid"][data-theme="light"] :where(.card-row, .tier, .fmt-card, .facts > div, .group, .budget, .reach, .tile, .paybox,
+  .note, .rule, .coins, .area-page, .free, .pod, .vs > div, .qcard, .reel-hero, .redeem-card, .setup-tile, .views-card, .mini-ticket,
+  .todo, .spot, .base-card, .mini-card) {
+  box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -14px rgb(0 0 0 / .14);
+}
+.device[data-look="vivid"][data-theme="light"] :where(.bigfield, .field, .linkfield, .otp span) { box-shadow: inset 0 0 0 1px var(--v-line-hi); }
+.device[data-look="vivid"] :is(.bigfield, .field, .linkfield, .otp span.cur):focus-within,
+.device[data-look="vivid"] .otp span.cur { box-shadow: inset 0 0 0 1.5px var(--v-ink); }
+.device[data-look="vivid"] .mapcard { border-color: transparent; box-shadow: 0 0 0 1px var(--v-line); }
+.device[data-look="vivid"] .area-page .collage img { border-color: var(--v-surface); }
+
+/* selected: an ink outline and an ink check. No tint. */
+.device[data-look="vivid"] :is(.fmt-card.on, .tier.on) { background: var(--v-surface); box-shadow: inset 0 0 0 1.5px var(--v-ink); }
+.device[data-look="vivid"] .fmt-card .fmt-check { background: var(--v-ink); color: var(--v-bg); box-shadow: none; }
+.device[data-look="vivid"] .radio.on { border-color: var(--v-ink); }
+.device[data-look="vivid"] .radio i { background: var(--v-ink); }
+.device[data-look="vivid"] .mini-ticket code { color: var(--pass-text); }
+
+/* ── 4. buttons: primary is an ink capsule; secondary a raised neutral ── */
+.device[data-look="vivid"] .btn.primary.v-jelly:not(:disabled) { background: var(--v-ink); color: var(--v-bg); box-shadow: none; }
+.device[data-look="vivid"] .cta-dock .btn.primary.v-jelly:not(:disabled) { background: var(--v-lime); color: #0a0a0b; }
+.device[data-look="vivid"] .btn.v-jelly:disabled { background: var(--s2); color: var(--mute); }
+.device[data-look="vivid"] .btn.ghost { background: var(--v-raised); color: var(--v-ink); box-shadow: inset 0 0 0 1px var(--v-line); }
+.device[data-look="vivid"] .iconbtn:not(.glass) { background: var(--v-raised); border: 0; box-shadow: inset 0 0 0 1px var(--v-line); }
+.device[data-look="vivid"][data-theme="light"] .cta-dock:not(.result > .cta-dock) { background: linear-gradient(to bottom, transparent, var(--bg) 38%); padding-top: 22px; }
+.device[data-look="vivid"][data-theme="light"] .cta-dock:not(.result > .cta-dock)::before { display: none; }
+.device[data-look="vivid"][data-theme="light"] .dock-space { height: 116px; }
+.device[data-look="vivid"][data-theme="light"] .device-screen:has(.cta-dock:not(.result > .cta-dock)) .home-ind { background: rgba(0,0,0,.85); }
+
+/* ── 5. floating tab dock: glass in dark (it floats over content), solid in light ── */
+.device[data-look="vivid"] .page.tabbed { bottom: 0; border-radius: 0; box-shadow: none; }
+.device[data-look="vivid"] .page.tabbed .tabspace { height: 108px; }
+.device[data-look="vivid"] .dockwrap { padding: 0 12px 20px; }
+.device[data-look="vivid"] .tabbar.dock { height: 74px; margin: 0; padding: 0 6px; border-radius: 30px; }
+.device[data-look="vivid"][data-theme="light"] .tabbar.dock {
+  background: var(--v-surface); -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--v-line), 0 10px 30px -12px rgb(0 0 0 / .18);
+}
+.device[data-look="vivid"] .dockwrap .tab { color: var(--v-muted); }
+.device[data-look="vivid"] .dockwrap .tab.on { color: var(--v-ink); }
+/* the active-tab mark is one element that glides between tabs (components/ui.js TabBar); labels crossfade colour */
+.device[data-look="vivid"] .tab-ind { position: absolute; left: 0; top: 0; width: 14px; height: 3px; border-radius: 2px; background: var(--accent); pointer-events: none; z-index: 1; }
+.device[data-look="vivid"] .dockwrap .tab { transition: color var(--v-dur-fast) var(--v-ease-out); }
+.device[data-look="vivid"][data-theme="light"] .device-screen:has(.dockwrap) .home-ind { background: rgba(0,0,0,.85); }
+/* the scan key: an ink squircle (the classic rim and sheen are switched off) */
+.device[data-look="vivid"] .tabcenter.v-jelly { width: 56px; height: 56px; border-radius: 20px; }
+.device[data-look="vivid"] .tabcenter.v-jelly::before,
+.device[data-look="vivid"] .tabcenter.v-jelly::after { display: none; }
+.device[data-look="vivid"] .tabcenter.v-jelly svg { color: var(--v-bg); }
+
+/* ── 6. categories: the chosen one on a cyan aura tile (vivid.css .v-tile.j-cyan), the rest neutral ── */
+.device[data-look="vivid"] .cats { padding-top: 8px; padding-bottom: 14px; gap: 2px; }
+.device[data-look="vivid"] .cat-ico.v-tile { width: 56px; height: 56px; }
+.device[data-look="vivid"] .cat-ico.v-tile img { width: 40px; height: 40px; }
+.device[data-look="vivid"] .catbar { background: var(--accent); box-shadow: none; }
+/* line-icon pills: neutral; the chosen one slides an ink capsule under it */
+.device[data-look="vivid"] .pill::before { background: var(--v-raised); box-shadow: inset 0 0 0 1px var(--v-line); }
+.device[data-look="vivid"] .pillbg { background: var(--v-ink); box-shadow: none; }
+.device[data-look="vivid"] .pill.on { color: var(--v-bg); }
+
+/* ── 7. chips: neutral pills; a state is the label's colour ── */
+.device[data-look="vivid"] :is(.chip, .status, .earn, .aic, .coins-pop, .opt-tag) { box-shadow: none; }
+.device[data-look="vivid"] :is(.chip, .earn, .status, .aic, .coins-pop) { background: var(--v-raised); }
+.device[data-look="vivid"] :is(.status.live, .status.ok, .aic.ok) { color: var(--accent-text); }
+.device[data-look="vivid"] .status.wait { color: var(--pass-text); }
+.device[data-look="vivid"] .earn.on { color: var(--v-ink); box-shadow: inset 0 0 0 1.5px var(--v-ink); }
+/* chips on photos keep a dark glass */
+.device[data-look="vivid"] .camp-card .status { background: rgba(0,0,0,.55); }
+.device[data-look="vivid"] .camp-card .status.live { color: #fff; }
+/* the offer on a hero photo: a plain white pill */
+.device[data-look="vivid"] .reward:not(.off) { color: #0c0c0d; background: rgb(255 255 255 / .94); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ── 8. moments: aura fields (dark, lit from inside, grain). Money in lime, the brand's to-do in cyan ── */
+.device[data-look="vivid"] :is(.payout-top, .balance, .paid-card) { --j: var(--v-lime); --j-lo: var(--v-lime-lo); --j-2: var(--v-lime-2); }
+.device[data-look="vivid"] .action-card { --j: var(--v-cyan); --j-lo: var(--v-cyan-lo); --j-2: var(--v-cyan-2); }
+.device[data-look="vivid"] :is(.payout-top, .balance, .action-card, .paid-card) {
+  --text: #fff; --mute: rgb(255 255 255 / .72); --hi: #fff; --on-hi: #0c0c0d; --s2: rgb(255 255 255 / .12); --line: rgb(255 255 255 / .14); --glow: #fff;
+  position: relative; overflow: hidden; isolation: isolate;
+  color: #fff; border-color: transparent; background: #0b0b0d;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06);
+}
+.device[data-look="vivid"] :is(.payout-top, .balance, .action-card, .paid-card)::before {
+  content: ''; position: absolute; inset: -25%; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(8% 10% at 74% 30%, color-mix(in oklab, var(--j) 72%, #fff) 0%, transparent 100%),
+    radial-gradient(22% 26% at 74% 30%, var(--j) 0%, color-mix(in oklab, var(--j) 40%, transparent) 55%, transparent 100%),
+    radial-gradient(20% 22% at 28% 80%, color-mix(in oklab, var(--j-2) 85%, transparent) 0%, transparent 100%),
+    radial-gradient(48% 44% at 60% 45%, color-mix(in oklab, var(--j-lo) 45%, transparent) 0%, transparent 100%);
+  filter: blur(22px) saturate(1.15);
+}
+.device[data-look="vivid"] :is(.payout-top, .balance, .action-card, .paid-card)::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, transparent 35%, rgb(0 0 0 / .45) 100%), var(--v-grain);
+  background-size: 100% 100%, 160px 160px; mix-blend-mode: hard-light; opacity: .55;
+}
+.device[data-look="vivid"][data-theme="light"] :is(.balance, .action-card, .paid-card) { box-shadow: 0 2px 4px rgb(0 0 0 / .06), 0 18px 40px -20px rgb(0 0 0 / .35); }
+.device[data-look="vivid"] .payout-top { border-radius: 0 0 var(--v-r-l) var(--v-r-l); }
+.device[data-look="vivid"] .guilloche { display: none; }
+.device[data-look="vivid"] .payout-top :is(.views-card, .base-card, .payout-hero) {
+  border-color: transparent; background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.device[data-look="vivid"] .payout-top .iconbtn:not(.glass) { background: rgb(255 255 255 / .12); box-shadow: none; color: #fff; }
+.device[data-look="vivid"][data-theme="light"] .device-screen:has(.payout-top) .statusbar img { filter: invert(1); }
+.device[data-look="vivid"] .payout-sheet { background: var(--v-bg); box-shadow: 0 -12px 30px -14px rgb(0 0 0 / .35); }
+.device[data-look="vivid"] .balance .glow { display: none; }
+.device[data-look="vivid"] :is(.balance, .paid-card) > * { position: relative; z-index: 1; }
+.device[data-look="vivid"] :is(.balance, .action-card, .paid-card) .btn.v-jelly:not(:disabled) { background: #fff; color: #0c0c0d; }
+.device[data-look="vivid"] .action-card span:not(.action-n) { color: rgb(255 255 255 / .72); opacity: 1; }
+.device[data-look="vivid"] .action-n { background: rgb(255 255 255 / .14); color: #fff; box-shadow: none; }
+.device[data-look="vivid"] .reach .huge { color: var(--v-ink); background: none; }
+
+/* ── 9. progress: thin flat fills (cyan; budget lime; a full budget sun) ── */
+.device[data-look="vivid"] :is(.meter, .progress) { background: var(--v-raised); box-shadow: none; }
+.device[data-look="vivid"] :is(.meter, .progress) i { background: var(--j); box-shadow: none; }
+.device[data-look="vivid"] .budget { --j: var(--v-lime); }
+.device[data-look="vivid"] .meter.full i { background: var(--v-sun); }
+.device[data-look="vivid"][data-theme="light"] :is(.meter, .progress) i { background: var(--accent); }
+.device[data-look="vivid"] .ring-svg circle + circle { stroke: var(--accent); }
+.device[data-look="vivid"] .fbar { background: var(--v-surface); box-shadow: inset 0 0 0 1px var(--v-line); }
+.device[data-look="vivid"] .fbar i { background: color-mix(in oklab, var(--v-cyan) 18%, transparent); }
+
+/* ── 10. odds and ends ── */
+.device[data-look="vivid"] .toast { background: var(--v-raised); box-shadow: inset 0 0 0 1px var(--v-line), 0 14px 40px rgb(0 0 0 / .4); }
+.device[data-look="vivid"] .toast i { background: var(--v-ink); color: var(--v-bg); }
+.device[data-look="vivid"] .reach .spark { --text: var(--accent); }
+.device[data-look="vivid"] .action-n span { font-size: inherit; opacity: 1; }
+.device[data-look="vivid"][data-theme="dark"] .device-screen:has(.payout-top) .statusbar img { filter: none; }
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   11. MOTION (Vivid only). Numbers and curves are vivid.css section 9; motion/react uses the same values
+   (components/ui.js: VE, VSHEET, vspring, vpress). Rules: transform/opacity/filter only, no bounce, frequent
+   things ≤180ms, one authored moment (the payout landing, .paid-card). Loops that only decorate are stopped.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* category tile: the same tile stays; its cyan aura cross-fades in under the icon instead of the tile swapping */
+.device[data-look="vivid"] .cat-ico.v-tile {
+  background: var(--v-raised);
+  transition: background-color var(--v-dur) var(--v-ease-out), box-shadow var(--v-dur) var(--v-ease-out);
+}
+.device[data-look="vivid"] .cat-ico.v-tile::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(95% 75% at 50% 112%, var(--j) 0%, color-mix(in oklab, var(--j-2) 65%, transparent) 40%, transparent 74%),
+    radial-gradient(60% 50% at 88% 0%, color-mix(in oklab, var(--j-2) 30%, transparent), transparent 70%);
+  opacity: 0; transition: opacity var(--v-dur) var(--v-ease-out);
+}
+.device[data-look="vivid"] .cat-ico.v-tile.j-cyan { background: #121214; }
+.device[data-look="vivid"] .cat-ico.v-tile.j-cyan::before { opacity: 1; }
+/* no container: the icon stands on the page by itself, in every state.
+   The pick is shown by the sliding cyan bar under it and the brighter label. */
+.device[data-look="vivid"] .cat-ico.v-tile,
+.device[data-look="vivid"] .cat-ico.v-tile.j-cyan { background: none; box-shadow: none; border: 0; }
+.device[data-look="vivid"] .cat-ico.v-tile::before,
+.device[data-look="vivid"] .cat-ico.v-tile::after { content: none; }
+.device[data-look="vivid"] .cat-ico.v-tile img { width: 48px; height: 48px; }
+.device[data-look="vivid"] .cat small { transition: color var(--v-dur-fast) var(--v-ease-out); }
+
+/* scan key: still at rest (no turning rim, sweep or breathing icon); under the thumb the frame closes in a touch */
+.device[data-look="vivid"] .tabcenter svg { transition: transform var(--v-dur-fast) var(--v-ease-out); }
+.device[data-look="vivid"] .tabcenter:active svg { transform: scale(.9); transition-duration: var(--v-dur-press); }
+
+/* the live pin settles in once (no overshoot, no idle hop); a quiet ring keeps saying "live" */
+.device[data-look="vivid"] .livepin svg { animation: v-pin-in var(--v-dur-enter) var(--v-ease-out) both; }
+.device[data-look="vivid"] .livepin-shadow { animation: none; }
+@keyframes v-pin-in { from { opacity: 0; transform: translateY(-6px); } }
+
+/* live dot: a ring that grows and fades (transform + opacity), not an animated box-shadow */
+.device[data-look="vivid"] .pulse { position: relative; animation: none; }
+.device[data-look="vivid"] .pulse::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; background: currentColor;
+  animation: v-pulse 1.8s var(--v-ease-out) infinite;
+}
+@keyframes v-pulse { from { transform: scale(1); opacity: .5; } to { transform: scale(2.6); opacity: 0; } }
+
+/* decoration that loops on a still screen: off */
+.device[data-look="vivid"] .ph-glow i,
+.device[data-look="vivid"] .payout-hero::after { animation: none; }
+
+/* to-do tick box: plain ease-out fill, no overshoot or swell */
+.device[data-look="vivid"] .todo .box { transition: background-color var(--v-dur-fast) var(--v-ease-out), border-color var(--v-dur-fast) var(--v-ease-out); }
+.device[data-look="vivid"] .todo.on .box { transform: none; }
+.device[data-look="vivid"] .todo b { transition: color var(--v-dur-fast) var(--v-ease-out); }
+
+/* state pills that change in place (Approve → Approved) cross-fade their colour */
+.device[data-look="vivid"] .status.as-btn { transition: background-color var(--v-dur) var(--v-ease-out), color var(--v-dur) var(--v-ease-out); }
+
+/* figures that change or roll keep their width */
+.device[data-look="vivid"] :is(.tnum, .huge, .facts b, .coins b, .action-n, .opt-amt, .budget-top, .chip) { font-variant-numeric: tabular-nums; }
+
+/* ── the authored moment: payout landed ──
+   A dark lime aura card (same material as the wallet balance). The aura blooms once in 800ms (vivid.css .v-bloom,
+   shortened here: a rare moment may run up to 800ms) while the tick draws and the amount rolls up. */
+.device[data-look="vivid"] .paid { gap: 16px; padding-bottom: 28px; }
+.device[data-look="vivid"] .paid-card { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 20px 28px; border-radius: var(--r-lg); text-align: center; }
+.device[data-look="vivid"] .paid-card::before { animation-duration: 800ms; }
+.device[data-look="vivid"] .paid-card small { color: rgb(255 255 255 / .72); font-size: 14px; }
+.device[data-look="vivid"] .paid-card .huge { margin: 2px 0 4px; }
+.device[data-look="vivid"] .paid-card p { color: rgb(255 255 255 / .72); font-size: 14px; line-height: 1.4; max-width: 280px; }
+.device[data-look="vivid"] .paid-tick { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; background: #fff; color: #0c0c0d; }
+.device[data-look="vivid"] .paid .coins-pop.static { margin-top: 4px; }
+.device[data-look="vivid"] .paid .dock-inline { margin-top: 12px; gap: 12px; }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   12. RHYTHM (Vivid only). One 4px grid: gutter 20 · card padding 16 (hero 20) · sibling cards 12 ·
+   sections 28 · heading → content 12 · list rows 14 vertical · icon → label 8–10 · tap targets ≥ 44.
+   Screens are flat columns, so the base gap is the sibling gap (12) and a section start adds 16 on top.
+   ───────────────────────────────────────────────────────────────────────────── */
+.device[data-look="vivid"] .screen:not(.flush):not(.center) { gap: 12px; }
+/* lists that pass an inline gap (List gap={10}, payout options) follow the sibling gap too */
+.device[data-look="vivid"] .screen .stack[style*="gap"] { gap: 12px !important; }
+
+/* page title / top bar → first block */
+.device[data-look="vivid"] .screen > .topbar + :is(.balance, .reach, .segment) { margin-top: 4px; }
+.device[data-look="vivid"] .screen > .header + :is(.big, .progress) { margin-top: 4px; }
+/* section starts (12 + 16 = 28) */
+.device[data-look="vivid"] .screen > :is(.mapcard, .area-page, .camp-rail),
+.device[data-look="vivid"] .screen > .facts + .action-card,
+.device[data-look="vivid"] .screen > .budget + .group,
+.device[data-look="vivid"] .screen > .big + .stack { margin-top: 16px; }
+.device[data-look="vivid"] .screen > .segment + .stack,
+.device[data-look="vivid"] .screen > .progress + .stack { margin-top: 8px; }
+
+/* Explore */
+.device[data-look="vivid"] .screen > .area { margin-top: 8px; }
+.device[data-look="vivid"] .area { gap: 8px; }
+.device[data-look="vivid"] .stack:has(> .lrow) { gap: 0 !important; }
+.device[data-look="vivid"] .lrow { gap: 12px; padding: 14px 0; }
+.device[data-look="vivid"] .stack > .lrow + .lrow { box-shadow: inset 0 1px 0 var(--v-line); }
+.device[data-look="vivid"] .area-page { gap: 12px; padding: 16px; }
+/* the 36px avatar keeps its look but gets a 44px hit area */
+.device[data-look="vivid"] .topbar .bare { padding: 4px; margin: -4px; }
+.device[data-look="vivid"] .topbar .row-gap { gap: 8px; }
+
+/* card rows (Mine, Reel payouts): media inset 12, text and status 16 from the edge */
+.device[data-look="vivid"] .card-row { gap: 12px; padding: 12px 16px 12px 12px; }
+.device[data-look="vivid"] .status { gap: 6px; }
+/* a 28px pill that is a button: 44px tall hit area, same look */
+.device[data-look="vivid"] .status.as-btn { position: relative; }
+.device[data-look="vivid"] .status.as-btn::before { content: ''; position: absolute; inset: -8px -6px; }
+
+/* Tasks */
+.device[data-look="vivid"] .todo { gap: 12px; padding: 16px; }
+.device[data-look="vivid"] .linkfield { gap: 12px; padding: 0 12px 0 16px; }
+.device[data-look="vivid"] .linkfield-btn { height: 44px; min-width: 44px; }
+.device[data-look="vivid"] .upload.sm .upload-empty { gap: 8px; }
+.device[data-look="vivid"] .screen > .hint { margin-top: 4px; }
+
+/* Wallet */
+.device[data-look="vivid"] .balance { gap: 8px; padding: 20px; }
+.device[data-look="vivid"] .balance .btn { margin-top: 12px; }
+.device[data-look="vivid"] .coins { gap: 12px; padding: 16px; }
+.device[data-look="vivid"] .mini-ticket { gap: 12px; padding: 12px; border-radius: var(--r); }
+.device[data-look="vivid"] .tickets + .lrow { margin-top: 4px; }
+
+/* Payout */
+.device[data-look="vivid"] .payout-top { gap: 12px; }
+.device[data-look="vivid"] .payout-top .base-card { gap: 12px; padding: 16px; }
+.device[data-look="vivid"] .payout-sheet { gap: 12px; padding-top: 28px; }
+.device[data-look="vivid"] .pay-opt { gap: 12px; padding: 16px; }
+
+/* Brand dashboard */
+.device[data-look="vivid"] .reach { padding: 20px 20px 0; }
+.device[data-look="vivid"] .facts { gap: 12px; }
+.device[data-look="vivid"] .facts > div { gap: 4px; padding: 16px; }
+.device[data-look="vivid"] .action-card { gap: 16px; padding: 16px; }
+.device[data-look="vivid"] .budget { gap: 8px; padding: 16px; }
+.device[data-look="vivid"] .grow { gap: 10px; padding: 14px 16px; min-height: 52px; }
+.device[data-look="vivid"] .grow .ico-tile { width: 24px; }
+.device[data-look="vivid"] .screen > .lrow { padding: 4px 0; }
+
+/* reduced motion: keep colour/opacity state changes, drop travel and scale */
+@media (prefers-reduced-motion: reduce) {
+  .device[data-look="vivid"] .tabcenter:active svg { transform: none; }
+  .device[data-look="vivid"] .livepin svg { animation-name: v-fade; }
+  .device[data-look="vivid"] .pulse::after { animation: none; opacity: 0; }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SOLO VIVID (DESIGN.md): the look built for the Solo app, applied to Hyperlocal.
+   Everything below overrides the v2 mapping above. Components: app/vivid/react (synced from packages/vivid).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── tab bar (DESIGN.md 3.5): a floating charcoal-glass pill, soft lighter pill under the open tab ── */
+.device[data-look="vivid"] .dockwrap { padding: 0 14px 22px; transition: transform 340ms cubic-bezier(.3, .8, .2, 1); }
+.device[data-look="vivid"] .tabbar.dock {
+  height: 66px; padding: 0 6px; border-radius: 999px;
+  background: rgb(44 44 48 / .82); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow: 0 14px 36px -12px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .1), inset 0 0 0 1px rgb(255 255 255 / .08);
+  transform-origin: 50% 100%; transition: transform 340ms cubic-bezier(.3, .8, .2, 1);
+}
+.device[data-look="vivid"][data-theme="light"] .tabbar.dock {
+  background: rgb(255 255 255 / .9); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow: 0 14px 36px -14px rgb(0 0 0 / .28), inset 0 0 0 1px rgb(0 0 0 / .06);
+}
+.device[data-look="vivid"] .dockwrap .tab { color: rgb(255 255 255 / .62); z-index: 2; height: 54px; justify-content: center; }
+.device[data-look="vivid"] .dockwrap .tab.on { color: #fff; }
+.device[data-look="vivid"][data-theme="light"] .dockwrap .tab { color: var(--v-muted); }
+.device[data-look="vivid"][data-theme="light"] .dockwrap .tab.on { color: var(--v-ink); }
+.device[data-look="vivid"] .tab-ind { width: auto; height: auto; border-radius: 999px; z-index: 1;
+  background: rgb(255 255 255 / .12); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12); }
+.device[data-look="vivid"][data-theme="light"] .tab-ind { background: rgb(0 0 0 / .07); box-shadow: none; }
+.device[data-look="vivid"] .dockwrap .tab small { transition: opacity 180ms ease-out 80ms; }
+.device[data-look="vivid"] .dockwrap .tab > span { transition: transform 340ms cubic-bezier(.3, .8, .2, 1); }
+/* the scan key: a white squircle (dark ink on light), the one raised thing in the bar */
+.device[data-look="vivid"] .tabcenter.v-jelly { width: 50px; height: 50px; border-radius: 18px; background: #fff; z-index: 2;
+  box-shadow: 0 6px 18px -6px rgb(0 0 0 / .5); }
+.device[data-look="vivid"] .tabcenter.v-jelly svg { color: #0a0a0b; }
+.device[data-look="vivid"][data-theme="light"] .tabcenter.v-jelly { background: #0c0c0d; }
+.device[data-look="vivid"][data-theme="light"] .tabcenter.v-jelly svg { color: #fff; }
+/* compact while scrolling down: labels fade, the bar scales down from its foot (transform only, no relayout) */
+.device[data-look="vivid"] .device-screen[data-compact] .tabbar.dock { transform: scale(.84); }
+.device[data-look="vivid"] .device-screen[data-compact] .dockwrap .tab small { opacity: 0; transition-delay: 0ms; }
+.device[data-look="vivid"] .device-screen[data-compact] .dockwrap .tab > span { transform: translateY(7px); }
+.device[data-look="vivid"] .device-screen[data-compact] .dockwrap { transform: translateY(6px); }
+@media (prefers-reduced-motion: reduce) {
+  .device[data-look="vivid"] :is(.dockwrap, .tabbar.dock, .dockwrap .tab > span, .dockwrap .tab small) { transition: none; }
+}
+
+/* ── no cyan accent (user, Dec 2026): "local" is shown by place and type, not a teal accent. Accents are neutral ink;
+   money stays lime, progress violet. ── */
+.device[data-look="vivid"] { --accent: var(--v-ink); --accent-text: var(--v-ink); }
+.device[data-look="vivid"][data-theme="light"] { --accent: var(--v-ink); --accent-text: var(--v-ink); }
+.device[data-look="vivid"] .action-card { --j: var(--v-violet); --j-lo: var(--v-violet-lo); --j-2: var(--v-violet-2); }
+.device[data-look="vivid"] .fbar i { background: color-mix(in oklab, var(--v-ink) 14%, transparent); }
+
+/* ── category filter chips (DESIGN.md 3.4) ── */
+.device[data-look="vivid"] .fchips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px; flex: none; }
+.device[data-look="vivid"] .fchips::-webkit-scrollbar { display: none; }
+.device[data-look="vivid"] .fchip { flex: none; border: 0; font-family: inherit; cursor: pointer; }
+.device[data-look="vivid"] .fchip-local { --c: var(--v-ink); }
+.device[data-look="vivid"] .fchip-local svg { color: var(--v-muted); }
+.device[data-look="vivid"] .fchip-local[aria-pressed="true"] svg { color: var(--v-ink); }
+.device[data-look="vivid"] .fchip-all svg { color: var(--v-muted); }
+.device[data-look="vivid"] .dockwrap .tab { flex: 1; width: auto; min-width: 0; }
+.device[data-look="vivid"] .tabcenter.v-jelly { flex: none; margin: 0 4px; }
+
+/* ── folder tabs (DESIGN.md 3.3): bleed to the screen edges; hues by role ── */
+.device[data-look="vivid"] .hl-ft { margin: 0 -20px; flex: none; }
+.device[data-look="vivid"] .hl-ft-panel { padding: 16px 20px 0; min-height: 200px; }
+.device[data-look="vivid"] .hl-ft .ft-tab { border: 0; background: none; font-family: inherit; cursor: pointer; color: inherit; }
+.ft-scope[data-hue="cyan"] { --ft-hue: #26e0d0; }
+.ft-scope[data-hue="pink"] { --ft-hue: #ff2e88; }
+.ft-scope[data-hue="gold"] { --ft-hue: #ffae1f; }
+[data-mode="light"] .ft-scope[data-hue="cyan"] { --ft-hue: #0a8f84; }
+[data-mode="light"] .ft-scope[data-hue="pink"] { --ft-hue: #d0106a; }
+[data-mode="light"] .ft-scope[data-hue="gold"] { --ft-hue: #c27a00; }
+.device[data-look="vivid"] .hl-ft.hl-ft-grow { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.device[data-look="vivid"] .hl-ft.hl-ft-grow .hl-ft-panel { flex: 1; display: flex; flex-direction: column; padding-bottom: 8px; }
+
+/* ── stage + sheet (DESIGN.md 3.1) ── */
+.device[data-look="vivid"] .hl-stage { margin: -58px -20px 0; padding: 58px 20px 0; flex: none; height: auto; }
+.device[data-look="vivid"] .hl-stage .topbar { position: relative; z-index: 1; }
+.device[data-look="vivid"] .hl-guilloche { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; pointer-events: none; }
+.device[data-look="vivid"] .hl-stage-asset { position: absolute; right: 8px; top: 92px; width: 150px; height: 150px; pointer-events: none; z-index: 0; }
+.device[data-look="vivid"] .hl-stage-body { position: relative; z-index: 1; padding-top: 14px; }
+.device[data-look="vivid"] .hl-stage-label { font-size: 13px; font-weight: 600; color: rgb(255 255 255 / .72); }
+.device[data-look="vivid"] .hl-stage-big { margin-top: 6px; font-size: 52px; line-height: .95; letter-spacing: .01em; }
+.device[data-look="vivid"] .hl-stage-sub { margin-top: 8px; font-size: 13px; color: rgb(255 255 255 / .72); }
+.device[data-look="vivid"] .hl-stage-sub b { color: var(--v-lime); font-weight: 600; }
+.device[data-look="vivid"] .hl-stage-cta { margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 12px;
+  border-radius: 999px; background: #fff; color: #0c0c0d; font-weight: 600; font-size: 14px; border: 0; font-family: inherit; cursor: pointer; }
+.device[data-look="vivid"] .hl-stage-cta:active { transform: scale(.96); }
+.device[data-look="vivid"] .hl-stage-cta.wide { display: flex; width: 100%; justify-content: center; height: 48px; font-size: 15px; }
+.device[data-look="vivid"] .hl-stage-row { margin-top: 12px; display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 18px;
+  background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), inset 0 1px 0 rgb(255 255 255 / .06);
+  color: #fff; text-align: left; border: 0; font-family: inherit; cursor: pointer; }
+.device[data-look="vivid"] .hl-stage-row small { display: block; font-size: 12px; color: rgb(255 255 255 / .62); }
+.device[data-look="vivid"] .hl-stage-row b { display: block; font-size: 15px; font-weight: 600; }
+.device[data-look="vivid"] .hl-sheet { margin: 0 -20px -14px; flex: none; position: relative; }
+/* the sheet's fill runs on under the title; what follows paints above it */
+.device[data-look="vivid"] .hl-sheet ~ * { position: relative; z-index: 1; }
+/* a screen that opens on a stage: no top fade over it, white status bar in both modes */
+.device[data-look="vivid"] .device-screen:has(.hl-stage) .topfade { display: none; }
+.device[data-look="vivid"][data-theme="light"] .device-screen:has(.hl-stage) .statusbar img { filter: none; }
+/* the map's "you are here": white with a dark core, no blue */
+.device[data-look="vivid"] .mme { background: #0c0c0d; border-color: #fff; animation: none; box-shadow: 0 0 0 6px rgb(255 255 255 / .18), 0 2px 8px rgb(0 0 0 / .5); }
+.device[data-look="vivid"] .hl-stage-row.as-note { cursor: default; }
+.device[data-look="vivid"] .hl-stage-row.as-note > svg { color: var(--v-lime); flex: none; }
+.device[data-look="vivid"] .hl-stage .header { position: relative; z-index: 1; }
+/* after a stage + sheet tab, the options are plain content on the sheet */
+.device[data-look="vivid"] .hl-sheet ~ .payout-sheet { margin: 0 -20px; padding: 0 20px; background: none; box-shadow: none; border-radius: 0; }
+
+/* Views: the Solo payout ladder (the next step in violet, as on Solo's About tab) */
+.device[data-look="vivid"] .hl-ladder { --ft-hue: var(--v-violet, #8b5cf6); margin: 18px -20px 6px; }
+/* Review: Solo's live hourglass (sand drains, then flips), drawn at 1.5px so it stays fine at 64px */
+.device[data-look="vivid"] .hl-hour { color: var(--v-sun, #ffb020); }
+.device[data-look="vivid"] .hl-hour svg { stroke-width: 1.4; }
+/* admin Pay + brand Home stages */
+.device[data-look="vivid"] .hl-hold { margin-top: 16px; }
+.device[data-look="vivid"] .hl-stage .reach { background: none; border: 0; box-shadow: none; padding: 6px 0 0; margin: 0; position: relative; z-index: 1; }
+.device[data-look="vivid"] .hl-stage .facts { position: relative; z-index: 1; margin-top: 12px; }
+.device[data-look="vivid"] .hl-stage .facts > div { background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .08); }
+.device[data-look="vivid"] .hl-ladder ol { margin: 0; padding: 0; list-style: none; }
+.device[data-look="vivid"] .hl-stage .facts b { color: #fff; }
+.device[data-look="vivid"] .hl-stage .facts small { color: rgb(255 255 255 / .62); }
+.device[data-look="vivid"] .hl-stage .reach small { color: rgb(255 255 255 / .72); }
+/* the HL mark keeps its own colours in light (the old monochrome Solo logo was blacked out there) */
+[data-theme="light"] .logo.hl-mark, [data-theme="light"] .logo.wordmark { filter: none; }
+/* Result sits on a photo in both modes: the coin pill stays dark glass */
+.device[data-look="vivid"] .result .coins-pop { --text: #fff; background: rgb(0 0 0 / .42); color: #fff; border: 1px solid rgb(255 255 255 / .16); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+/* Home: the area sits in the header beside the mark, quiet (muted, small), tappable to the map */
+.device[data-look="vivid"] .topbar .area-mini { display: inline-flex; align-items: center; gap: 5px; margin: 0 auto 0 10px; padding: 6px 4px;
+  font-size: 14px; font-weight: 600; color: var(--v-muted); background: none; border: 0; }
+.device[data-look="vivid"] .topbar .area-mini svg { width: 14px; height: 14px; color: var(--v-muted); flex: none; }
+.device[data-look="vivid"] .topbar .area-mini span { color: var(--v-ink); opacity: .78; }
+/* Trending flame (creator.js LiveFlame): sways and stretches from its base; the core breathes out of step */
+.live-flame { flex: none; overflow: visible; filter: drop-shadow(0 0 3px rgb(255 106 26 / .45)); }
+.live-flame .lf-body { transform-box: fill-box; transform-origin: 50% 100%; animation: lf-body 1.4s ease-in-out infinite; }
+.live-flame .lf-core { transform-box: fill-box; transform-origin: 50% 100%; animation: lf-core 1.1s ease-in-out infinite; }
+@keyframes lf-body { 0%, 100% { transform: scale(1, 1) skewX(0deg); } 25% { transform: scale(.96, 1.06) skewX(-4deg); }
+  50% { transform: scale(1.03, .95) skewX(2deg); } 75% { transform: scale(.98, 1.04) skewX(4deg); } }
+@keyframes lf-core { 0%, 100% { transform: scale(1, 1); opacity: 1; } 40% { transform: scale(.88, 1.12); opacity: .85; } 70% { transform: scale(1.06, .92); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .live-flame .lf-body, .live-flame .lf-core { animation: none; } }
+
+/* Home map: notched card. The map is clipped around the "live nearby" pill; a thin rim follows the cut. */
+.device[data-look="vivid"] .mapcard-notch { overflow: visible; box-shadow: none; border: 0; border-radius: 0; }
+.device[data-look="vivid"] .mapcard-notch::after { display: none; }
+.device[data-look="vivid"] .mapcard-notch .notch-map { position: absolute; inset: 0; }
+.device[data-look="vivid"] .mapcard-notch .notch-rim { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 401; }
+.device[data-look="vivid"] .mapcard-notch .notch-rim .rim-line { fill: none; stroke-width: 1; }
+.device[data-look="vivid"] .mapcard-notch .notch-rim .rim-shade { fill: none; stroke: #000; stroke-opacity: .75; stroke-width: 22; }
+.device[data-look="vivid"][data-theme="light"] .mapcard-notch .notch-rim .rim-shade { stroke-opacity: .28; }
+.device[data-look="vivid"] .mapcard-notch .mapcard-cta { left: auto; right: 0; bottom: 0; z-index: 402; }
+/* glassy pill: soft top sheen + a gradient hairline (bright at the top, fading down) to match the rim */
+.device[data-look="vivid"] .mapcard-notch .mapcard-cta { color: var(--v-ink, #fff);
+  background: linear-gradient(180deg, rgb(255 255 255 / .10), rgb(255 255 255 / .03) 55%), var(--v-raised, rgb(255 255 255 / .06)); box-shadow: none; }
+.device[data-look="vivid"] .mapcard-notch .mapcard-cta::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(170deg, rgb(255 255 255 / .38), rgb(255 255 255 / .08) 50%, rgb(255 255 255 / .18));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.device[data-look="vivid"][data-theme="light"] .mapcard-notch .notch-rim stop { stop-color: #000; }
+.device[data-look="vivid"][data-theme="light"] .mapcard-notch .mapcard-cta::before { background: linear-gradient(170deg, rgb(0 0 0 / .22), rgb(0 0 0 / .06) 50%, rgb(0 0 0 / .12)); }
+/* the pill owns the bottom-right now, so the map credit moves to the bottom-left */
+.device[data-look="vivid"] .mapcard-notch .leaflet-bottom.leaflet-right { right: auto; left: 12px; }
