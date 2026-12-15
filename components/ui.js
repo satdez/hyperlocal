@@ -9,7 +9,6 @@ import { ChevronLeft, Sparkles, Check } from 'lucide-react';
 import { GLYPHS, SoloGlyph } from './glyphs';
 import ICON_SETS from '../lib/icon-sets.json';
 import { TabIcon, ScanIcon } from './tabicons';
-import { orbLight } from '../app/vivid/orb-light.js';
 
 export const spring = { type: 'spring', stiffness: 420, damping: 32 };
 export const soft = { type: 'spring', stiffness: 260, damping: 30 };
@@ -36,8 +35,7 @@ export const vEnter = (i = 0) => ({
    lib/icon-sets.json (public/icons/<set>/<name>.png, made by `npm run icons -- … --set <id>`). A set that lacks
    an icon falls back to the line version, so partial sets work. */
 export { ICON_SETS };
-// 'orb' (Gloss orbs) has no PNGs: each glyph is drawn inside a Vivid glass orb (app/vivid/orb.css), lit by one shared light
-export const ICON_STYLES = [['line', 'Line'], ...Object.entries(ICON_SETS).map(([id, s]) => [id, s.label || id]), ['orb', 'Gloss orbs']];
+export const ICON_STYLES = [['line', 'Line'], ...Object.entries(ICON_SETS).map(([id, s]) => [id, s.label || id])];
 export const IconStyle = createContext('line');
 // App theme ('dark' | 'light'). A set marked `"dark": true` in icon-sets.json has a dark-theme variant in
 // public/icons/<set>/dark/ (made by `node scripts/theme-icons.mjs --set <id>`), served in dark theme.
@@ -56,31 +54,9 @@ export function PinIcon({ size = 14, className = '' }) {
   );
 }
 
-// orb hue per glyph, after Vivid's roles: cyan local, lime money, pink social, violet rewards, sun passes, orange urgency
-const ORB_HUE = {
-  cafe: 'sun', salon: 'pink', gamezone: 'violet', restaurant: 'orange', gym: 'lime', bakery: 'sun', spark: 'cyan', qr: 'cyan',
-  gift: 'pink', coin: 'lime', wallet: 'lime', story: 'pink', reel: 'violet', verified: 'cyan', trophy: 'sun', megaphone: 'orange',
-  hourglass: 'violet', success: 'lime', fire: 'orange', camera: 'blue',
-};
-function OrbGlyph({ name, size, style }) {
-  const ref = useRef(null);
-  useEffect(() => { const el = ref.current; orbLight.observe(el); return () => orbLight.unobserve(el); }, []);
-  return (
-    <span ref={ref} className="v-orb" data-hue={ORB_HUE[name] || 'cyan'} aria-hidden="true" style={{ '--orb-size': `${size}px`, fontSize: size, ...style }}>
-      <span className="v-orb__light" /><span className="v-orb__rim" />
-      <span className="v-orb__glyph">
-        {GLYPHS[name] || name === 'verified'
-          ? <SoloGlyph name={name} size="100%" stroke={2.2} color="currentColor" />
-          : <Sparkles size="100%" strokeWidth={2.2} />}
-      </span>
-    </span>
-  );
-}
-
 export function Glyph({ name, size = 24, color, stroke, style, fixed }) {
   const set = useContext(IconStyle);
   const theme = useContext(Theme);
-  if (set === 'orb') return <OrbGlyph name={name} size={fixed ? size : illusSize(size)} style={style} />;
   if (set !== 'line' && ICON_SETS[set]?.icons.includes(name)) {
     const px = fixed ? size : illusSize(size);
     const dir = theme === 'dark' && ICON_SETS[set].dark ? `${set}/dark` : set;

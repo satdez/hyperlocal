@@ -112,8 +112,8 @@ export default function App() {
     else if (qm === 'light' || qm === 'dark') setThemeState(qm);
     if (q.get('bare') === '1' || q.get('bare') === 'true') setBare(true);
     if (q.get('browser') === '1' || q.get('browser') === 'true') setBrowser(true);
-    try { const v = localStorage.getItem('solo.icons'); if (v && ICON_STYLES.some(([id]) => id === v)) setIconsState(v); } catch {}
-    // ?icons=line|studio|orb|<set> picks the icon style for this visit only (the board's Icons dropdown)
+    try { const v = localStorage.getItem('solo.icons'); if (v === 'orb') setIconsState('neon'); else if (v && ICON_STYLES.some(([id]) => id === v)) setIconsState(v); } catch {}
+    // ?icons=line|studio|<set> picks the icon style for this visit only (the board's Icons dropdown)
     const qi = q.get('icons');
     if (qi && ICON_STYLES.some(([id]) => id === qi)) setIconsState(qi);
     const h = window.location.hash.slice(1);

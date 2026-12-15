@@ -4,8 +4,6 @@ import { AppSwitcher } from '../components/app-switcher';
 import './globals.css';
 // Vivid (opt-in look): the shared material layer, then Hyperlocal's mapping onto it. Both inert unless <html data-theme="vivid">.
 import './vivid/vivid.css';
-// Gloss orbs (icon style "orb"): the glass material; components/ui.js wires them to the shared light
-import './vivid/orb.css';
 // Continuous (squircle) corners on Vivid surfaces
 import './vivid/shape.css';
 // Solo-built Vivid components (packages/vivid/react) and their styles: DESIGN.md
