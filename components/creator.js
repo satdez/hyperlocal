@@ -164,9 +164,10 @@ function PosterFooter({ still }) {
         </motion.div>
       </div>
       <div className="poster-center">
-        {/* letter by letter: they drop in when the footer scrolls into view; tap for a ripple */}
+        {/* letter by letter: they drop in when the footer scrolls into view, then every 3.5 s ripple, fold into the HL mark and
+            come back (HlWordmark loop); tap for a ripple */}
         <div className="poster-word" onClick={() => word.current?.wave()}>
-          <HlWordmark ref={word} intro={still ? false : 'view'} />
+          <HlWordmark ref={word} intro={still ? false : 'view'} loop={still ? 0 : 3500} />
         </div>
         <motion.p className="poster-by" aria-label="by Solo"
           variants={{ out: { opacity: 0, y: 6 }, in: { opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.45 } } }}><span>by</span><img src="/solo-white.svg" alt="" draggable={false} /></motion.p>

@@ -15,6 +15,8 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
  *   full()   back to HYPER LOCAL
  *   wave()   a ripple of little hops across the letters
  * Props: intro="view" plays the intro when it scrolls into view, "mount" on load, false never.
+ *        loop={ms}: while the wordmark is on screen (and the tab visible), play one move every ms: wave, then mark,
+ *        then full, round again. It starts one beat after the intro.
  * Reduced motion: no intro, and the moves jump straight to their end state.
  */
 
@@ -26,7 +28,7 @@ const OUT = 'cubic-bezier(.22, 1, .36, 1)';
 let svgText; // fetched once per page
 const loadSvg = () => (svgText ??= fetch('/poster/wordmark.svg').then((r) => r.text()));
 
-export const HlWordmark = forwardRef(function HlWordmark({ className, intro = 'view', label = 'Hyper Local' }, ref) {
+export const HlWordmark = forwardRef(function HlWordmark({ className, intro = 'view', label = 'Hyper Local', loop = 0 }, ref) {
   const host = useRef(null);
   const st = useRef({ letters: {}, boxes: {}, state: 'full', ready: null });
 
@@ -144,7 +146,27 @@ export const HlWordmark = forwardRef(function HlWordmark({ className, intro = 'v
         io.observe(host.current);
       }
     });
-    return () => { dead = true; io?.disconnect(); };
+    // the idle loop: wave -> mark -> full, one move per beat, only while on screen and the tab is visible
+    let timer;
+    let seen;
+    const moves = ['wave', 'mark', 'full'];
+    let step = 0;
+    let onScreen = false;
+    if (loop && !reduced()) {
+      seen = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }, { threshold: 0.3 });
+      st.current.ready.then(() => {
+        if (dead || !host.current) return;
+        seen.observe(host.current);
+        timer = setInterval(() => {
+          if (!onScreen || document.hidden) return;
+          // keep the cycle honest if a tap or the intro left it elsewhere: from the mark, always go back to full
+          const m = st.current.state === 'mark' ? 'full' : moves[step % moves.length];
+          step = moves.indexOf(m) + 1;
+          api[m]();
+        }, loop);
+      });
+    }
+    return () => { dead = true; io?.disconnect(); seen?.disconnect(); clearInterval(timer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
