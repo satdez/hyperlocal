@@ -13,8 +13,8 @@ const VARIANTS = [
 
 const Downloads = ({ id }) => (
   <span className="lg-dl">
-    <a href={`/logo/${id}.svg`} download>SVG</a>
-    <a href={`/logo/${id}.png`} download>PNG</a>
+    <a href={`${process.env.NEXT_PUBLIC_BASE_PATH}/logo/${id}.svg`} download>SVG</a>
+    <a href={`${process.env.NEXT_PUBLIC_BASE_PATH}/logo/${id}.png`} download>PNG</a>
   </span>
 );
 
@@ -45,14 +45,14 @@ export default function LogoPage() {
       <h1>Hyper Local</h1>
       <p>A speech bubble leaning back in perspective, with a location pin for the O in LOCAL.</p>
 
-      <div className="lg-hero"><img src={`/logo/${MAIN.id}.svg`} alt="Hyper Local logo" /></div>
+      <div className="lg-hero"><img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/logo/${MAIN.id}.svg`} alt="Hyper Local logo" /></div>
       <div className="lg-meta"><span><b>{MAIN.name}</b><small>{MAIN.note}</small></span><Downloads id={MAIN.id} /></div>
 
       <h2>Variations</h2>
       <div className="lg-grid">
         {VARIANTS.map((v) => (
           <div className="lg-card" key={v.id}>
-            <img src={`/logo/${v.id}.svg`} alt={`Hyper Local logo, ${v.name}`} />
+            <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/logo/${v.id}.svg`} alt={`Hyper Local logo, ${v.name}`} />
             <div className="lg-meta"><span><b>{v.name}</b><small>{v.note}</small></span><Downloads id={v.id} /></div>
           </div>
         ))}
@@ -61,7 +61,7 @@ export default function LogoPage() {
       <h2>App icon at small sizes</h2>
       <div className="lg-sizes">
         {[120, 60, 40, 29].map((s) => (
-          <div key={s}><img src="/logo/6-app-icon.svg" width={s} height={s} alt="" /><small>{s}px</small></div>
+          <div key={s}><img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/logo/6-app-icon.svg`} width={s} height={s} alt="" /><small>{s}px</small></div>
         ))}
       </div>
     </main>

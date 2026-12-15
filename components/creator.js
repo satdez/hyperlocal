@@ -40,7 +40,7 @@ export function Home({ ctx }) {
   return (
     <div className="screen">
       <div className="topbar">
-        <img src="/logo/hl-mark.png" alt="Hyper Local" className="logo hl-mark" />
+        <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/logo/hl-mark.png`} alt="Hyper Local" className="logo hl-mark" />
         {/* Vivid: the area rides in the header, quietly, instead of a big title row */}
         {vivid && (
           <Tap className="area-mini" scale={0.96} onClick={() => ctx.go('map')} aria-label="Change area">
@@ -156,11 +156,11 @@ function PosterFooter({ still }) {
       <div className="poster-stage" aria-hidden>
         <motion.div className="poster-ring outer"
           variants={{ out: { scale: 0.55, rotate: -120, opacity: 0 }, in: { scale: 1, rotate: 0, opacity: 1, transition: { type: 'spring', stiffness: 70, damping: 16 } } }}>
-          <img src="/poster/ring-outer.svg" alt="" draggable={false} />
+          <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/poster/ring-outer.svg`} alt="" draggable={false} />
         </motion.div>
         <motion.div className="poster-ring inner"
           variants={{ out: { scale: 0.5, rotate: 140, opacity: 0 }, in: { scale: 1, rotate: 0, opacity: 1, transition: { type: 'spring', stiffness: 80, damping: 15, delay: 0.08 } } }}>
-          <img src="/poster/ring-inner.svg" alt="" draggable={false} />
+          <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/poster/ring-inner.svg`} alt="" draggable={false} />
         </motion.div>
       </div>
       <div className="poster-center">
@@ -170,7 +170,7 @@ function PosterFooter({ still }) {
           <HlWordmark ref={word} intro={still ? false : 'view'} loop={still ? 0 : 3500} />
         </div>
         <motion.p className="poster-by" aria-label="by Solo"
-          variants={{ out: { opacity: 0, y: 6 }, in: { opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.45 } } }}><span>by</span><img src="/solo-white.svg" alt="" draggable={false} /></motion.p>
+          variants={{ out: { opacity: 0, y: 6 }, in: { opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.45 } } }}><span>by</span><img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/solo-white.svg`} alt="" draggable={false} /></motion.p>
         <motion.p className="poster-tag"
           variants={{ out: { opacity: 0 }, in: { opacity: 1, transition: { duration: 0.5, delay: 0.55 } } }}>Made for creators, around the corner</motion.p>
       </div>
@@ -209,7 +209,7 @@ export function Scan({ ctx }) {
   return (
     <div className="screen flush scan">
       {/* camera view of a Solo table tent; cropped so its QR sits inside the finder */}
-      <img src="/scan/table-tent.jpg" className="camfeed" alt="" />
+      <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/scan/table-tent.jpg`} className="camfeed" alt="" />
       <div className="scan-dim" />
       <div className="float-tl"><IconBtn icon={X} glass onClick={ctx.back} label="Close" /></div>
       <div className={`finder ${hit ? 'hit' : ''}`}>
@@ -966,8 +966,8 @@ export function Payout({ ctx }) {
   const dark = useContext(Theme) === 'dark';
   const vivid = useVivid();
   const dest = [
-    { k: 'upi', art: <span className="opt-art upi"><img src="/brands/upi-mark.svg" alt="UPI" draggable={false} /></span>, t: 'UPI', tag: 'Instant', d: 'priya@okaxis', a: '₹800' },
-    { k: 'wallet', art: <span className="opt-art"><img src={`/icons/3d/${dark ? 'dark/' : ''}wallet.png`} alt="" draggable={false} /></span>, t: 'Solo wallet', d: 'Withdraw any time', a: '₹800' },
+    { k: 'upi', art: <span className="opt-art upi"><img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/brands/upi-mark.svg`} alt="UPI" draggable={false} /></span>, t: 'UPI', tag: 'Instant', d: 'priya@okaxis', a: '₹800' },
+    { k: 'wallet', art: <span className="opt-art"><img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/icons/3d/${dark ? 'dark/' : ''}wallet.png`} alt="" draggable={false} /></span>, t: 'Solo wallet', d: 'Withdraw any time', a: '₹800' },
     { k: 'credit', art: <span className="opt-art brand"><Logo c={c} size={44} radius={12} /></span>, t: `${c.name} credit`, tag: '+20%', hot: true, d: 'Spend at the counter', a: '₹960', was: '₹800' },
   ];
   if (paid && vivid) return <Paid ctx={ctx} credit={to === 'credit'} amt={to === 'credit' ? 960 : 800} />;

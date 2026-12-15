@@ -60,7 +60,7 @@ export function Glyph({ name, size = 24, color, stroke, style, fixed }) {
   if (set !== 'line' && ICON_SETS[set]?.icons.includes(name)) {
     const px = fixed ? size : illusSize(size);
     const dir = theme === 'dark' && ICON_SETS[set].dark ? `${set}/dark` : set;
-    return <img src={`/icons/${dir}/${name}.png`} className={`ill ill-${set}`} width={px} height={px} alt="" draggable={false} style={{ objectFit: 'contain', flex: 'none', ...style }} />;
+    return <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/icons/${dir}/${name}.png`} className={`ill ill-${set}`} width={px} height={px} alt="" draggable={false} style={{ objectFit: 'contain', flex: 'none', ...style }} />;
   }
   if (GLYPHS[name] || name === 'verified') return <SoloGlyph name={name} size={size} color={color} stroke={stroke} style={style} />;
   return <Sparkles size={size * 0.8} color={color} strokeWidth={stroke ?? 1.75} style={style} />;
@@ -443,8 +443,8 @@ export function useToast() {
 /* ---------- status bar + home indicator (inside phone) ---------- */
 export const StatusBar = () => (
   <div className="statusbar">
-    <img src="/statusbar/time.svg" width={35} height={20} alt="9:41" />
-    <span><img src="/statusbar/signal.svg" width={20} height={14} alt="" /><img src="/statusbar/wifi.svg" width={20} height={12} alt="" /><img src="/statusbar/battery.svg" width={28} height={14} alt="" /></span>
+    <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/statusbar/time.svg`} width={35} height={20} alt="9:41" />
+    <span><img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/statusbar/signal.svg`} width={20} height={14} alt="" /><img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/statusbar/wifi.svg`} width={20} height={12} alt="" /><img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/statusbar/battery.svg`} width={28} height={14} alt="" /></span>
   </div>
 );
 
@@ -531,7 +531,7 @@ export function SwipeCard({ children, onDecide, onOpen, z, top }) {
 export function VTabs({ tabs, val, set, children, grow }) {
   const hue = tabs.find((t) => t.id === val)?.hue || 'violet';
   const theme = useContext(Theme);
-  const src = (icon) => (theme === 'dark' && ICON_SETS.neon?.icons.includes(icon) ? `/icons/neon/${icon}.png` : `/icons/studio/sm/${icon}.webp`);
+  const src = (icon) => (theme === 'dark' && ICON_SETS.neon?.icons.includes(icon) ? `${process.env.NEXT_PUBLIC_BASE_PATH}/icons/neon/${icon}.png` : `${process.env.NEXT_PUBLIC_BASE_PATH}/icons/studio/sm/${icon}.webp`);
   return (
     <div className={`ft-scope hl-ft${grow ? ' hl-ft-grow' : ''}`} data-hue={hue}>
       <FolderTabs value={val} onChange={set} tabs={tabs.map((t) => ({ id: t.id, label: t.label, icon: src(t.icon) }))} />

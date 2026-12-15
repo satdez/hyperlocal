@@ -14,7 +14,7 @@ export function AHome({ ctx }) {
     <div className="screen">
       <div className="topbar">
         <Tap className="area sm" scale={0.97} onClick={() => ctx.toast('Pilot runs in Indiranagar only')}><h1 className="h1">Indiranagar</h1><ChevronDown size={20} /></Tap>
-        <img src="/logo/hl-mark.png" alt="Hyper Local" className="logo hl-mark" />
+        <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/logo/hl-mark.png`} alt="Hyper Local" className="logo hl-mark" />
       </div>
       <div className="grid2">
         {[['Outlets', 4], ['Creators', 470], ['Scan → post', 22, '%'], ['In queue', 17]].map(([l, v, s], i) => (
@@ -118,7 +118,7 @@ export function APod({ ctx }) {
     <div className="screen">
       <div className="topbar"><h1 className="h1">Pods</h1></div>
       <motion.div className="pod" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={soft}>
-        <div className="pod-brands"><span className="logo-tile lit"><img src="/brands/lit/logo.png" alt="LIT School" /></span><i>×</i><Logo c={byId('friday')} size={44} /></div>
+        <div className="pod-brands"><span className="logo-tile lit"><img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/brands/lit/logo.png`} alt="LIT School" /></span><i>×</i><Logo c={byId('friday')} size={44} /></div>
         <h2>LIT School × Friday</h2>
         <div className="faces">{PEOPLE.slice(0, 5).map((p, i) => <motion.span key={p} initial={{ x: -10, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ ...soft, delay: 0.1 + i * 0.05 }}><Avatar name={p} size={34} /></motion.span>)}<span>+40</span></div>
         <div className="pod-n"><h1 className="huge"><Count to={38} /></h1><span>/ 45</span></div>

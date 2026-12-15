@@ -20,7 +20,7 @@ img { display: block; }
 
 /* ================= device ================= */
 .wrap { min-height: 100dvh; display: flex; gap: 40px; justify-content: center; align-items: center; padding: 20px;
-  background: #050505 url('/desktop-bg.webp') center / cover no-repeat; }
+  background: #050505 url('../public/desktop-bg.webp') center / cover no-repeat; }
 .device { position: relative; width: 450px; height: 920px; flex: none; transform: scale(var(--s, 1));
   margin: calc((var(--s, 1) - 1) * 460px) calc((var(--s, 1) - 1) * 225px); }
 .device-screen { position: absolute; left: 24px; top: 23px; width: 402px; height: 874px; border-radius: 56px; overflow: hidden; background: var(--bg); isolation: isolate; }

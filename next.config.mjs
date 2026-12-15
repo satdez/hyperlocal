@@ -8,4 +8,4 @@ const lanHosts = Object.values(networkInterfaces()).flat().filter((a) => a && a.
 // allowedDevOrigins: phones on the LAN / Tailscale (HTTPS via `tailscale serve`, for shake)
 // Live, Hyperlocal sits inside solo-dex.vercel.app at /hyperlocal (Solo's next.config forwards it here), so the
 // Vercel build gets that prefix. Local dev stays at the root of its own port (:3002).
-export default { basePath: process.env.VERCEL ? '/hyperlocal' : undefined, devIndicators: false, allowedDevOrigins: [...lanHosts, '192.168.1.189', 'satish.tail6004d5.ts.net'], distDir: process.env.NEXT_DIST_DIR || '.next' };
+export default { basePath: process.env.VERCEL ? '/hyperlocal' : undefined, env: { NEXT_PUBLIC_BASE_PATH: process.env.VERCEL ? '/hyperlocal' : '' }, devIndicators: false, allowedDevOrigins: [...lanHosts, '192.168.1.189', 'satish.tail6004d5.ts.net'], distDir: process.env.NEXT_DIST_DIR || '.next' };

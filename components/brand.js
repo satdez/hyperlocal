@@ -20,7 +20,7 @@ export function BLogin({ ctx }) {
         <div className="mosaic">{CAMPAIGNS.filter((c) => c.gallery.length).slice(0, 4).map((c, i) => (
           <motion.div key={c.id} initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...soft, delay: i * 0.07 }}><Img src={c.cover} className="fill" /></motion.div>
         ))}</div>
-        <div className="shade" /><img src="/logo/hyperlocal-wordmark.png" className="logo wordmark" alt="Hyper Local" />
+        <div className="shade" /><img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/logo/hyperlocal-wordmark.png`} className="logo wordmark" alt="Hyper Local" />
       </div>
       <div className="col">
         <Big>For outlets</Big>
@@ -241,7 +241,7 @@ const QR = () => {
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 + (x + y) * 0.018 }} />)}
       <F x={0} y={0} /><F x={N - 7} y={0} /><F x={0} y={N - 7} />
       <rect x="10" y="10" width="5" height="5" rx="1.2" fill="#000" />
-      <image href="/solo-lime.svg" x="10.5" y="11.4" width="4" height="2.2" />
+      <image href={`${process.env.NEXT_PUBLIC_BASE_PATH}/solo-lime.svg`} x="10.5" y="11.4" width="4" height="2.2" />
     </svg>
   );
 };

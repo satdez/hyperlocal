@@ -26,7 +26,7 @@ const SPRING = 'cubic-bezier(.34, 1.56, .64, 1)'; // overshoot, settles
 const OUT = 'cubic-bezier(.22, 1, .36, 1)';
 
 let svgText; // fetched once per page
-const loadSvg = () => (svgText ??= fetch('/poster/wordmark.svg').then((r) => r.text()));
+const loadSvg = () => (svgText ??= fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/poster/wordmark.svg`).then((r) => r.text()));
 
 export const HlWordmark = forwardRef(function HlWordmark({ className, intro = 'view', label = 'Hyper Local', loop = 0 }, ref) {
   const host = useRef(null);

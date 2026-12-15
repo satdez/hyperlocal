@@ -26,7 +26,7 @@ const gilroy = localFont({
 // display serif for big money numbers only (Vivid .v-display reads --font-display)
 const gloock = Gloock({ subsets: ['latin', 'latin-ext'], weight: '400', variable: '--font-display', display: 'swap' });
 
-export const metadata = { title: 'Solo Hyperlocal', icons: { icon: '/logo/hl-icon.png' } };
+export const metadata = { title: 'Solo Hyperlocal', icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH}/logo/hl-icon.png` } };
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#000000', colorScheme: 'dark light' };
 
 export default function RootLayout({ children }) {

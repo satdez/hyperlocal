@@ -217,13 +217,13 @@ export default function App() {
             {!browser && <div className="home-ind" />}
           </div>
           </Look.Provider></IconStyle.Provider></Theme.Provider>
-          {!bare && <img src="/bezel-iphone17.png" className="bezel" alt="" draggable={false} />}
+          {!bare && <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/bezel-iphone17.png`} className="bezel" alt="" draggable={false} />}
         </div>
 
         {!bare && <>
         <button className={`flowbtn${panel ? ' on' : ''}`} onClick={() => setPanel(!panel)} aria-label="Flows">{panel ? <X size={18} /> : <SlidersHorizontal size={18} />}</button>
         <aside className={`panel ${panel ? 'open' : ''}`}>
-          <div className="panel-head"><img src="/logo/hl-mark.png" alt="Hyper Local" /><span>Hyperlocal</span></div>
+          <div className="panel-head"><img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/logo/hl-mark.png`} alt="Hyper Local" /><span>Hyperlocal</span></div>
           <div className="ptabs">
             <motion.i className="ptab-bg" initial={false} animate={{ x: `${roleIdx * 100}%` }} transition={{ type: 'spring', stiffness: 420, damping: 36 }} />
             {Object.entries(ROLES).map(([r, v]) => (
