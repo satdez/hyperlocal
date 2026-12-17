@@ -270,11 +270,11 @@ export function Pills({ opts, val, set }) {
   const vivid = useVivid();
   const [ref, box] = useIndicator(val, ill);
   // Vivid (DESIGN.md 3.4): Solo's filter chips. Line icon in the chip's hue; the picked one gets a soft tint that
-  // deepens toward its foot under a thin glossy rim. Neutral: no cyan accent in Hyperlocal's Vivid.
+  // deepens toward its foot under a thin glossy rim, in the colour of its own icon (vivid-theme.css, by data-icon).
   if (vivid) return (
     <div className="fchips" ref={ref}>
       {opts.map((o) => (
-        <button key={o.id} type="button" data-k={o.id} aria-pressed={val === o.id} className={`fchip ${o.id === 'All' ? 'fchip-all' : 'fchip-local'}`} onClick={() => set(o.id)}>
+        <button key={o.id} type="button" data-k={o.id} aria-pressed={val === o.id} data-icon={o.icon} className="fchip fchip-local" onClick={() => set(o.id)}>
           <Glyph name={o.icon} size={16} /><span>{o.id}</span>
         </button>
       ))}

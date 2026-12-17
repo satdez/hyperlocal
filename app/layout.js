@@ -9,6 +9,7 @@ import './vivid/shape.css';
 // Solo-built Vivid components (packages/vivid/react) and their styles: DESIGN.md
 import './vivid/kit.css';
 import './vivid-theme.css';
+import './map-explore.css';
 
 // Gilroy (licensed files, copied from the sck project). Only Regular 400 and SemiBold 600 exist,
 // so CSS caps every bold weight at 600 to avoid faux-bold.

@@ -380,10 +380,26 @@
 .device[data-look="vivid"] .fchips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px; flex: none; }
 .device[data-look="vivid"] .fchips::-webkit-scrollbar { display: none; }
 .device[data-look="vivid"] .fchip { flex: none; border: 0; font-family: inherit; cursor: pointer; }
-.device[data-look="vivid"] .fchip-local { --c: var(--v-ink); }
+/* each chip carries its own icon's colour (the neon set); light mode uses a deeper shade so the line icon stays legible */
+.device[data-look="vivid"] :is(.fchip-local, .xpin, .mpin)[data-icon="spark"] { --c: #35b8d6; }
+.device[data-look="vivid"] :is(.fchip-local, .xpin, .mpin)[data-icon="cafe"] { --c: #ffa726; }
+.device[data-look="vivid"] :is(.fchip-local, .xpin, .mpin)[data-icon="salon"] { --c: #ff3d6e; }
+.device[data-look="vivid"] :is(.fchip-local, .xpin, .mpin)[data-icon="gamezone"] { --c: #7a5cff; }
+.device[data-look="vivid"] :is(.fchip-local, .xpin, .mpin)[data-icon="restaurant"] { --c: #ff5a36; }
+.device[data-look="vivid"] :is(.fchip-local, .xpin, .mpin)[data-icon="gym"] { --c: #4fe04a; }
+.device[data-look="vivid"] :is(.fchip-local, .xpin, .mpin)[data-icon="bakery"] { --c: #ffc02e; }
+.device[data-look="vivid"][data-theme="light"] :is(.fchip-local, .xpin, .mpin)[data-icon="spark"] { --c: #0b7089; }
+.device[data-look="vivid"][data-theme="light"] :is(.fchip-local, .xpin, .mpin)[data-icon="cafe"] { --c: #9a5a00; }
+.device[data-look="vivid"][data-theme="light"] :is(.fchip-local, .xpin, .mpin)[data-icon="salon"] { --c: #c01648; }
+.device[data-look="vivid"][data-theme="light"] :is(.fchip-local, .xpin, .mpin)[data-icon="gamezone"] { --c: #5636d6; }
+.device[data-look="vivid"][data-theme="light"] :is(.fchip-local, .xpin, .mpin)[data-icon="restaurant"] { --c: #bf3511; }
+.device[data-look="vivid"][data-theme="light"] :is(.fchip-local, .xpin, .mpin)[data-icon="gym"] { --c: #1c7a1e; }
+.device[data-look="vivid"][data-theme="light"] :is(.fchip-local, .xpin, .mpin)[data-icon="bakery"] { --c: #8a5d00; }
+.device[data-look="vivid"]:not([data-theme="light"]) .fchip-local[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent), inset 0 1px 0 color-mix(in srgb, var(--c) 60%, rgb(255 255 255 / .5)),
+    inset 0 -10px 16px -8px color-mix(in srgb, var(--c) 70%, transparent), inset 0 3px 8px -3px rgb(0 0 0 / .35); }
 .device[data-look="vivid"] .fchip-local svg { color: var(--v-muted); }
-.device[data-look="vivid"] .fchip-local[aria-pressed="true"] svg { color: var(--v-ink); }
-.device[data-look="vivid"] .fchip-all svg { color: var(--v-muted); }
+.device[data-look="vivid"] .fchip-local[aria-pressed="true"] svg { color: var(--c); }
 .device[data-look="vivid"] .dockwrap .tab { flex: 1; width: auto; min-width: 0; }
 .device[data-look="vivid"] .tabcenter.v-jelly { flex: none; margin: 0 4px; }
 
@@ -465,13 +481,35 @@
 @keyframes lf-core { 0%, 100% { transform: scale(1, 1); opacity: 1; } 40% { transform: scale(.88, 1.12); opacity: .85; } 70% { transform: scale(1.06, .92); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .live-flame .lf-body, .live-flame .lf-core { animation: none; } }
 
+/* Home place cards (creator.js PlaceCard): compact, so the map below gets the room */
+.device[data-look="vivid"] .place-card { width: 232px; overflow: hidden; cursor: pointer; }
+.device[data-look="vivid"] .place-card::after { corner-shape: inherit; } /* the hairline follows the card's superellipse corners */
+.device[data-look="vivid"] .place-photo { position: relative; height: 144px; overflow: hidden; }
+.device[data-look="vivid"] .place-photo .tag { top: 10px; left: 10px; z-index: 1; }
+.device[data-look="vivid"] .place-photo .logo-tile { position: absolute; left: 14px; bottom: 6px; z-index: 1; }
+.device[data-look="vivid"] .place-body { position: relative; margin-top: -1px; display: flex; flex-direction: column; padding: 9px 14px 0; }
+.device[data-look="vivid"] .place-body h3 { display: flex; align-items: center; gap: 5px; font-size: 19px; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; white-space: nowrap; }
+.device[data-look="vivid"] .place-body .loc { margin-top: 2px; font-size: 13px; color: var(--v-muted); white-space: nowrap; }
+/* the offer: a tab rising out of the card's foot. Its shoulders (creator.js TabShape) sweep down in an S-curve and
+   thin out along the card's bottom edge, so tab and edge read as one line */
+.device[data-look="vivid"] .offer-tab { --tab: #f4f4f5; position: relative; z-index: 1; align-self: center; display: flex; align-items: center; gap: 6px;
+  height: 30px; margin-top: 12px; padding: 2px 2px 0; color: #0c0c0d; --text: #0c0c0d; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+/* flat fill; the tab only casts a soft shadow up onto the card */
+.device[data-look="vivid"] .offer-shape { position: absolute; left: -33px; top: 0; width: calc(100% + 66px); height: 32px; z-index: -1; fill: var(--tab);
+  overflow: visible; filter: drop-shadow(0 -4px 7px rgb(0 0 0 / .45)); }
+.device[data-look="vivid"][data-theme="light"] .offer-shape { filter: drop-shadow(0 -3px 6px rgb(0 0 0 / .18)); }
+.device[data-look="vivid"] .offer-tab.off { --tab: var(--v-raised); color: var(--v-muted); }
+.device[data-look="vivid"][data-theme="light"] .offer-tab:not(.off) { --tab: #0c0c0d; color: #fff; --text: #fff; }
+
+/* Home map: the second most tapped thing here, so it is tall and its streets read clearly */
+.device[data-look="vivid"] .mapcard-notch { height: 250px; }
 /* Home map: notched card. The map is clipped around the "live nearby" pill; a thin rim follows the cut. */
 .device[data-look="vivid"] .mapcard-notch { overflow: visible; box-shadow: none; border: 0; border-radius: 0; }
 .device[data-look="vivid"] .mapcard-notch::after { display: none; }
 .device[data-look="vivid"] .mapcard-notch .notch-map { position: absolute; inset: 0; }
 .device[data-look="vivid"] .mapcard-notch .notch-rim { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 401; }
 .device[data-look="vivid"] .mapcard-notch .notch-rim .rim-line { fill: none; stroke-width: 1; }
-.device[data-look="vivid"] .mapcard-notch .notch-rim .rim-shade { fill: none; stroke: #000; stroke-opacity: .75; stroke-width: 22; }
+.device[data-look="vivid"] .mapcard-notch .notch-rim .rim-shade { fill: none; stroke: #000; stroke-opacity: .4; stroke-width: 16; }
 .device[data-look="vivid"][data-theme="light"] .mapcard-notch .notch-rim .rim-shade { stroke-opacity: .28; }
 .device[data-look="vivid"] .mapcard-notch .mapcard-cta { left: auto; right: 0; bottom: 0; z-index: 402; }
 /* glassy pill: soft top sheen + a gradient hairline (bright at the top, fading down) to match the rim */
@@ -484,3 +522,16 @@
 .device[data-look="vivid"][data-theme="light"] .mapcard-notch .mapcard-cta::before { background: linear-gradient(170deg, rgb(0 0 0 / .22), rgb(0 0 0 / .06) 50%, rgb(0 0 0 / .12)); }
 /* the pill owns the bottom-right now, so the map credit moves to the bottom-left */
 .device[data-look="vivid"] .mapcard-notch .leaflet-bottom.leaflet-right { right: auto; left: 12px; }
+
+/* Reward tab gloss: a soft glint crosses the tab every few seconds, staggered card to card. It is clipped to the
+   tab's curve (same points as TabShape in creator.js) and runs under the icon and text, so they stay crisp. */
+.device[data-look="vivid"] .offer-tab:not(.off)::after { content: ''; position: absolute; inset: 0 -33px; z-index: -1; pointer-events: none;
+  --g: rgb(70 70 84 / .24); --g-core: #fff;
+  clip-path: polygon(0px 30px, 9.5px 25.1px, 13.2px 19.3px, 15.4px 14.9px, 17.6px 10.4px, 21.8px 4.6px, 26.8px 1.2px, 33px 0px, calc(100% - 33px) 0px, calc(100% - 26.8px) 1.2px, calc(100% - 21.8px) 4.6px, calc(100% - 17.6px) 10.4px, calc(100% - 15.4px) 14.9px, calc(100% - 13.2px) 19.3px, calc(100% - 9.5px) 25.1px, calc(100% - 0px) 30px);
+  background: linear-gradient(105deg, transparent 25%, var(--g) 43%, var(--g-core) 50%, var(--g) 57%, transparent 75%) -150% 0 / 60% 100% no-repeat;
+  animation: offer-glint 5.5s ease-in-out infinite; }
+.device[data-look="vivid"][data-theme="light"] .offer-tab:not(.off)::after { --g: rgb(255 255 255 / .16); --g-core: rgb(255 255 255 / .42); }
+.device[data-look="vivid"] .place-card:nth-child(3n+2) .offer-tab::after { animation-delay: .5s; }
+.device[data-look="vivid"] .place-card:nth-child(3n) .offer-tab::after { animation-delay: 1s; }
+@keyframes offer-glint { 0%, 72% { background-position: -150% 0; } 96%, 100% { background-position: 250% 0; } }
+@media (prefers-reduced-motion: reduce) { .device[data-look="vivid"] .offer-tab:not(.off)::after { animation: none; display: none; } }

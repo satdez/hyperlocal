@@ -6,9 +6,11 @@ import {
   ShieldCheck, RotateCcw, FileText, Ban, Video, CirclePlay, Wallet as WalletIco, Store, UserPlus, Send, Lock, TriangleAlert,
 } from 'lucide-react';
 import MapView from './MapView';
+import { MapExplore } from './map-explore';
 import { HlWordmark } from './hl-wordmark';
 import { UpiMark } from '../app/vivid/react/upi-mark';
 import { PayoutLadder } from '../app/vivid/react/payout-ladder';
+import { useMediaTint } from '../app/vivid/react/media-tint';
 import { AnimatedHourglass } from '../app/vivid/react/hourglass';
 import { CAMPAIGNS, CATS, ME, MILESTONES, REEL_BASE, photosOf } from '../lib/data';
 import {
@@ -32,6 +34,39 @@ const left = (c) => c.slots[1] - c.slots[0];
 const Verified = ({ c, size = 16 }) => (c.verified ? <span className="vbadge"><Glyph name="verified" size={size} color="var(--text)" /></span> : null);
 
 /* ================= Explore ================= */
+/** The offer tab's outline: two S-curve shoulders and a flat middle that stretches with the text. One SVG, so the three
+ *  parts share an edge exactly at any zoom; it runs 2px past the foot, where the card clips it. */
+// Peel: the tab reads as the card's own surface lifting off it. One fill for the whole shape (no seams), then each
+// shoulder gets a shade that deepens as it curls down into the card (the right one more, away from the light) and fades
+// to nothing where it meets the flat top. The lifted edge casts a soft shadow up onto the card (.offer-shape filter).
+const TabShape = () => (
+  <svg className="offer-shape" aria-hidden>
+    <path d="M0 30C17 29.6 13 0 33 0H34V32H0Z" />
+    <rect x="33" y="0" height="32" style={{ width: 'calc(100% - 66px)' }} />
+    <svg x="100%" y="0" overflow="visible"><path d="M0 30C-17 29.6 -13 0 -33 0H-34V32H0Z" /></svg>
+  </svg>
+);
+
+/** Vivid place card: Solo's campaign card in a rail. The photo dissolves into its own bottom-edge colour, then into
+ *  the card (vivid.css .v-media), with the name and the offer below it. */
+function PlaceCard({ c, full, onClick }) {
+  const tint = useMediaTint(c.cover);
+  return (
+    <Tap as="div" className="place-card v-card v-media" scale={0.97} onClick={onClick} style={tint ? { '--media': tint } : undefined}>
+      <div className="place-photo v-media__img">
+        <Img src={c.cover} className="fill" />
+        {c.hot && <span className="tag hot"><LiveFlame /> Trending</span>}
+        <Logo c={c} size={38} />
+      </div>
+      <div className="place-body v-media__body">
+        <h3>{c.name} <Verified c={c} size={14} /></h3>
+        <p className="loc"><PinIcon />{c.area} · {c.dist}</p>
+        <span className={`offer-tab ${full ? 'off' : ''}`}><TabShape />{full ? 'Full' : <><img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/icons/neon/r-${c.reward || 'gift'}.png`} width={25} height={25} alt="" draggable={false} />{c.story}</>}</span>
+      </div>
+    </Tap>
+  );
+}
+
 export function Home({ ctx }) {
   const vivid = useVivid();
   const [cat, setCat] = useState('All');
@@ -70,10 +105,11 @@ export function Home({ ctx }) {
               initial={vivid ? { opacity: 0 } : { opacity: 0, x: 30 }}
               animate={vivid ? { opacity: 1, x: 0, transition: { duration: 0.24, ease: VE } } : { opacity: 1, x: 0, transition: { ...soft, delay: i * 0.05 } }}
               exit={vivid ? { opacity: 0, scale: 0.96, transition: { duration: 0.12, ease: VE } } : { opacity: 0, scale: 0.9 }}>
+              {vivid ? <PlaceCard c={c} full={isFull(c, ctx.sc)} onClick={() => open(c)} /> : (
               <Tap as="div" className="hero-card" scale={0.97} onClick={() => open(c)}>
                 <Img src={c.cover} className="fill" />
                 <div className="shade" />
-                {c.hot && <span className="tag hot">{vivid ? <LiveFlame /> : <Glyph name="fire" size={14} />} Trending</span>}
+                {c.hot && <span className="tag hot"><Glyph name="fire" size={14} /> Trending</span>}
                 <div className="hero-meta">
                   <Logo c={c} size={44} />
                   <h3>{c.name} <Verified c={c} /></h3>
@@ -83,6 +119,7 @@ export function Home({ ctx }) {
                   </span>
                 </div>
               </Tap>
+              )}
             </motion.div>
           ))}
         </AnimatePresence>
@@ -91,7 +128,7 @@ export function Home({ ctx }) {
       <Tap as="div" className={vivid ? 'mapcard mapcard-notch' : 'mapcard'} scale={0.98} onClick={() => ctx.go('map')}>
         {vivid ? (
           <NotchMap>
-            <MapView key={cat} campaigns={list} onPick={open} interactive={false} pad={[28, 28, 64, 28]} />
+            <MapView key={cat} campaigns={list} onPick={open} interactive={false} fit pad={[46, 26, 30, 26]} />
           </NotchMap>
         ) : (
           <MapView key={cat} campaigns={list} onPick={open} interactive={false} pad={[28, 28, 64, 28]} />
@@ -179,6 +216,10 @@ function PosterFooter({ still }) {
 }
 
 export function MapScreen({ ctx }) {
+  return useVivid() ? <MapExplore ctx={ctx} isFull={(c) => isFull(c, ctx.sc)} /> : <ClassicMap ctx={ctx} />;
+}
+
+function ClassicMap({ ctx }) {
   const open = (c) => { ctx.setCamp(c); ctx.go('campaign'); };
   return (
     <div className="screen flush">
@@ -1194,9 +1235,10 @@ export function Profile({ ctx }) {
         <p className="muted"><Count to={ME.followers} /> followers</p>
       </div>
       <div className="facts">
-        <div><b><Count to={14} /></b><small>Posts</small></div>
-        <div><b>{ME.strikes}/3</b><small>Strikes</small></div>
-        <div><b className="lime"><Count to={ME.coins} /></b><small>Coins</small></div>
+        <div><Glyph name="reel" size={24} color="var(--text)" /><b><Count to={14} /></b><small>Posts</small></div>
+        {/* no strikes = a clean record, so the green check; any strike switches to the warning */}
+        <div><Glyph name={ME.strikes ? 'strike' : 'success'} size={24} color="var(--text)" /><b>{ME.strikes}/3</b><small>Strikes</small></div>
+        <div><Glyph name="coin" size={24} color="var(--text)" /><b className="lime"><Count to={ME.coins} /></b><small>Coins</small></div>
       </div>
       <Tap as="div" className="spot" scale={0.98} onClick={() => ctx.toast('We’ll review your profile')}>
         <Glyph name="trophy" size={36} color="var(--text)" />
